@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            requirements-dvc.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt -r requirements-dvc.txt
+      - name: Check dependency compatibility
+        run: python -m pip check
+      - name: Restore and verify DVC snapshot without Google credentials
+        run: |
+          python scripts/prepare_dvc_snapshot.py
+          dvc status
+          dvc add data/features.parquet
+          git diff --exit-code -- data/features.parquet.dvc
+      - name: Run pytest
+        run: python -m pytest -q
+      - name: Validate Compose
+        env:
+          POSTGRES_PASSWORD: ci-config-validation-only
+        run: docker compose config --quiet
+      - name: Build pipeline image
+        run: docker build --tag churn-pipeline:ci .

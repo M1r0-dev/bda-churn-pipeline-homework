@@ -2,6 +2,7 @@
 !Dockerfile
 !requirements.txt
 !pipeline.py
+!compose_pipeline.py
 !config.json
 !data/
 !data/**
