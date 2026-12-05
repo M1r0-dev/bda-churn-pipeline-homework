@@ -2,8 +2,8 @@
 import hashlib
 import json
 from pathlib import Path
-import subprocess
-import sys
+import importlib.util
+import shutil
 
 import pytest
 import yaml
@@ -55,6 +55,46 @@ def test_dvc_pointer_matches_bundled_training_features():
     assert output["path"] == "features.parquet"
     assert output["md5"] == hashlib.md5(payload, usedforsecurity=False).hexdigest()
     assert output["size"] == len(payload)
+
+
+@pytest.mark.parametrize("output", ["metrics", "log"])
+@pytest.mark.parametrize("alias", ["direct", "hardlink", "symlink"])
+def test_custom_config_cannot_overwrite_compose_entrypoint(tmp_path, output, alias):
+    shutil.copyfile(ROOT / "pipeline.py", tmp_path / "pipeline.py")
+    wrapper = tmp_path / "compose_pipeline.py"
+    wrapper.write_bytes(b"entrypoint must survive")
+    destination = wrapper
+    if alias != "direct":
+        destination = tmp_path / "entrypoint-alias.py"
+        if alias == "hardlink":
+            destination.hardlink_to(wrapper)
+        else:
+            destination.symlink_to(wrapper)
+    import pandas as pd
+
+    config = json.loads((ROOT / "config.json").read_text())
+    data = tmp_path / "data"
+    data.mkdir()
+    keys = [f"SUB{i}" for i in range(120)]
+    features = {name: [float(i) for i in range(120)] for name in config["data"]["feature_columns"]}
+    pd.DataFrame({"subscriber_key": keys, **features}).to_parquet(data / "churn_features.parquet")
+    pd.DataFrame({"subscriber_key": keys, "churned": [i % 2 for i in range(120)]}).to_csv(
+        data / "churn_truth.csv", index=False
+    )
+    config["model"]["n_estimators"] = 2
+    config["artifacts"]["dir"] = "."
+    if output == "metrics":
+        config["artifacts"]["metrics_name"] = destination.name
+    else:
+        config["logging"]["log_name"] = destination.name
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(config))
+    spec = importlib.util.spec_from_file_location("isolated_pipeline", tmp_path / "pipeline.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    with pytest.raises(ValueError, match="compose_entrypoint"):
+        module.run_pipeline(path)
+    assert wrapper.read_bytes() == b"entrypoint must survive"
 
 
 def test_ci_tests_before_build_on_every_push():
