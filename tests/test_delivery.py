@@ -6,6 +6,7 @@ import importlib.util
 import shutil
 import re
 from zipfile import ZipFile
+from xml.etree import ElementTree
 
 import pytest
 import yaml
@@ -113,6 +114,24 @@ def test_submission_contains_six_editable_slides_and_documentation():
     with ZipFile(ROOT / "docs/defense.pptx") as deck:
         slides = [name for name in deck.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", name)]
         assert len(slides) == 6
+        namespace = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
+        text = "\n".join(
+            node.text or "" for name in slides
+            for node in ElementTree.fromstring(deck.read(name)).findall(".//a:t", namespace)
+        )
+        for required in ("bi-init", "110", "DataLens", "0.969582", "не реализован", "DVC → pytest → Compose → Docker build"):
+            assert required in text, required
+        for obsolete in ("81 тест", "подключить в UI", "Google Drive upload не подтверждён", "BI-дашборд пока не настроен"):
+            assert obsolete not in text, obsolete
+        notes = [name for name in deck.namelist() if re.fullmatch(r"ppt/notesSlides/notesSlide\d+\.xml", name)]
+        assert len(notes) == 6
+        presentation_text = text + " " + " ".join(ElementTree.fromstring(deck.read("docProps/core.xml")).itertext())
+        for name in notes:
+            speaker_text = " ".join(node.text or "" for node in ElementTree.fromstring(deck.read(name)).findall(".//a:t", namespace))
+            assert len(speaker_text) > 200
+            presentation_text += " " + speaker_text
+        for removed_label in ("неофициальный макет", "требуется перенос", "корпоративному шаблону"):
+            assert removed_label not in presentation_text.lower(), removed_label
     assert (ROOT / "docs/defense.pdf").read_bytes().startswith(b"%PDF-")
     for name in ("README.md", "architecture.md", "architecture.html", "docs/submission-verification.md"):
         assert (ROOT / name).is_file(), name

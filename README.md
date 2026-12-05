@@ -12,13 +12,13 @@
 
 | Пункт | Реализация |
 |---|---|
-| DVC | Инициализирован; snapshot признаков и hash-pointer. **Google Drive подключён: push и pull в новый clone с пустым cache проверены, SHA-256 совпал** — [инструкция](<docs/dvc.md>). |
-| Docker Compose и BI | `pipeline` + PostgreSQL `db` + Metabase `bi`; одноразовый `bi-init` автоматически создаёт администратора, подключение и готовый дашборд — [конфигурация](<docker-compose.yml>), [скриншот](<docs/bi-dashboard.png>). |
-| CI | pytest, проверка snapshot/Compose и сборка Docker на каждый push и PR — [workflow](<.github/workflows/ci.yml>). Это CI, не автоматический production deploy и не push в registry. |
+| DVC | Snapshot признаков и hash-pointer; **05.12.2026 подтверждены** загрузка в Google Drive и восстановление в отдельный clone с пустым cache, SHA-256 совпал — [инструкция](<docs/dvc.md>), [акт проверки](<docs/dvc-verification.json>). |
+| Docker Compose и BI | `pipeline` + PostgreSQL `db` + Metabase `bi`; `bi-init` автоматически создаёт администратора, подключение, два вопроса и дашборд. Реальное открытие и визуальная проверка дашборда — **05.12.2026**, не повторная проверка 10.12 — [конфигурация](<docker-compose.yml>), [акт BI](<docs/bi-verification.json>), [скриншот](<docs/bi-dashboard.png>). |
+| CI | pytest (исторический baseline **110 тестов**), проверка DVC snapshot/Compose и сборка Docker на push и PR — [workflow](<.github/workflows/ci.yml>). Это инженерные проверки, не научная/production-приёмка, не обязательное блокирование merge и не автоматический deploy/registry push. |
 | README и схема | Этот документ, [Mermaid и описание потоков](<architecture.md>), [HTML](<architecture.html>). |
-| Защита | [6 слайдов PPTX](<docs/defense.pptx>), [PDF](<docs/defense.pdf>), [заметки и регенерация](<docs/presentation.md>). **Макет неофициальный: официальный шаблон РТК ИТ не предоставлен.** |
+| Защита | [6 слайдов PPTX](<docs/defense.pptx>), [PDF](<docs/defense.pdf>), [заметки и регенерация](<docs/presentation.md>), [краткие ответы и безопасное демо](<docs/defense-qa.md>). |
 
-Фактические проверки текущей поставки и оставшиеся внешние действия: [отчёт приёмки](<docs/submission-verification.md>). Наличие конфигурации не означает успешную удалённую загрузку или production-развёртывание.
+Исторические проверки поставки и ограничения: [отчёт приёмки](<docs/submission-verification.md>). Факт Drive round-trip 05.12 подтверждён отдельным актом; наличие конфигурации само по себе не доказывает повторную загрузку 10.12 или production-развёртывание.
 
 ## Данные и постановка
 
@@ -104,7 +104,7 @@ dvc status
 
 [Snapshot-pointer](<data/features.parquet.dvc>) версионирует байт-идентичную копию входного Parquet. Исходный вход пока оставлен в Git ради автономности и совместимости — это **переходный вариант, не полная миграция данных из Git**. Тест сопоставляет pointer с фактическим входом обучения. [Скрипт восстановления](<scripts/prepare_dvc_snapshot.py>) проверяет SHA-256 исходника и отказывается затирать отличающиеся данные.
 
-Default remote `gdrive` уже настроен на папку владельца. Реальные `dvc push` и `dvc pull` в отдельный clone с пустым cache выполнены; все 6 893 349 байт восстановлены, SHA-256 совпал — [отчёт Drive](<docs/dvc-verification.json>). Для доступа с другого компьютера нужны права на папку и собственная локальная OAuth-настройка — [инструкция DVC](<docs/dvc.md>). Приватные данные авторизации не включены в Git; обычное обучение и CI работают без Google credentials.
+Default remote `gdrive` настроен на папку владельца. По [отчёту Drive от 05.12.2026](<docs/dvc-verification.json>) реальные `dvc push` и `dvc pull` в отдельный clone с пустым cache были выполнены; восстановлены 6 893 349 байт, SHA-256 совпал. Это историческое доказательство одного round-trip, а не новая проверка 10.12, гарантия постоянной доступности или резервная копия. Для доступа с другого компьютера нужны права на папку и собственная локальная OAuth-настройка — [инструкция DVC](<docs/dvc.md>). Приватные данные авторизации не включены в Git; обычное обучение и CI работают без Google credentials.
 
 ## Артефакты и результаты
 
@@ -143,7 +143,7 @@ probabilities = model.predict_proba(rows)[:, list(model.classes_).index(1)]
 [GitHub Actions](<.github/workflows/ci.yml>) на `push`/`pull_request`: Python 3.11 → установка/pip check → offline DVC snapshot → pytest → Compose config → Docker build. Google credentials не требуются. Автодеплой и публикация в registry не заявлены.
 
 - [Архитектура и Mermaid](<architecture.md>), [HTML-схема](<architecture.html>).
-- [Презентация PPTX](<docs/defense.pptx>), [PDF](<docs/defense.pdf>), [заметки и источник](<docs/presentation.md>): титул → задача → архитектура → результаты → надёжность → выводы.
-- [Проверки текущей поставки](<docs/submission-verification.md>), [отчёт по рефакторингу](<refactoring_report.md>), [протокол оценки](<docs/evaluation_protocol.md>).
+- [Презентация PPTX](<docs/defense.pptx>), [PDF](<docs/defense.pdf>), [план выступления](<docs/presentation.md>): проект/вклад → данные/модель → архитектура/версии → метрики/AUC → quality gate/SQL → **предлагаемые**, а не действующие алерты, DataLens и следующие шаги.
+- [Краткое объяснение проекта, ответы и безопасное демо](<docs/defense-qa.md>), [исторические проверки поставки](<docs/submission-verification.md>), [отчёт по рефакторингу](<refactoring_report.md>), [протокол оценки](<docs/evaluation_protocol.md>).
 
-Google Drive remote подключён и проверен реальным push/pull. По решению владельца от 2026-12-05 дальнейшая работа над презентацией и перенос в официальный шаблон РТК ИТ исключены из текущей задачи; существующий макет сохранён без изменений. Это не заявление о его соответствии корпоративному шаблону.
+Материалы защиты актуализированы 10.12.2026; 11.12 из презентации убраны служебные пометки. По новому запросу владельца изменения публикуются в ветку `integration/defense-refresh`, без PR и без изменения `main`. В [SQL-таблице](<compose_pipeline.py>) только последние val/test (две строки), истории запусков и доставляемых алертов нет. Git+DVC версионируют код и snapshot данных; модельный binary хранится локально, не в registry. [DataLens](https://github.com/datalens-tech/datalens) рассматривается как OSS self-hosted альтернатива для PostgreSQL, но здесь не развёрнут и не оценивался; с Google Drive и GitHub стек не полностью отечественный.
