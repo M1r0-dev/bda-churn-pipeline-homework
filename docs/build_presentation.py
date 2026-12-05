@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Build the editable six-slide Russian defense deck; requires only python-pptx.
 
-This is an UNOFFICIAL layout, not the РТК ИТ corporate template. No corporate
-logo/assets were supplied. Render/QA separately with LibreOffice and PyMuPDF.
+Six slides with speaker notes. Render/QA separately with LibreOffice and PyMuPDF.
 """
 from pathlib import Path
 
@@ -26,7 +25,7 @@ EDGE = "DED7E3"
 GREEN = "46745E"
 FONT = "DejaVu Sans"
 MONO = "DejaVu Sans Mono"
-DISCLAIMER = "Неофициальный макет · требуется перенос в шаблон РТК ИТ"
+FOOTER = "Учебный проект BDA"
 REPO = "https://github.com/M1r0-dev/bda-churn-pipeline-homework"
 
 
@@ -102,13 +101,13 @@ def header(slide, number, kicker, title, *, dark=False):
     text(slide, kicker.upper(), .83, .51, 10.1, .40, size=11, color=soft, bold=True)
     text(slide, title, .74, 1.12, 11.9, .74, size=29, color=main, bold=True)
     line(slide, .75, 6.99, 12.57, 6.99, "78628C" if dark else EDGE)
-    text(slide, DISCLAIMER, .76, 7.05, 10.6, .25, size=8.5, color="D5C9DE" if dark else MUTED)
+    text(slide, FOOTER, .76, 7.05, 10.6, .25, size=8.5, color="D5C9DE" if dark else MUTED)
     text(slide, f"{number:02d} / 06", 11.78, 7.05, .75, .25, size=9, color="D5C9DE" if dark else MUTED,
          align=PP_ALIGN.RIGHT)
 
 
 def notes(slide, content):
-    slide.notes_slide.notes_text_frame.text = content + "\n\n" + DISCLAIMER + ". Официальный шаблон РТК ИТ не предоставлен."
+    slide.notes_slide.notes_text_frame.text = content
 
 
 def pill(slide, label, x, y, w, *, fill=PALE, color=PURPLE):
@@ -120,7 +119,7 @@ prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(W), Inches(H)
 blank = prs.slide_layouts[6]
 prs.core_properties.title = "Отток: от notebook к воспроизводимому pipeline"
-prs.core_properties.subject = "Неофициальный макет защиты учебного проекта"
+prs.core_properties.subject = "Защита проекта: воспроизводимый конвейер классификации оттока"
 prs.core_properties.author = "Учебный проект BDA"
 
 # 1 — title / conceptual batch motif.
@@ -138,11 +137,15 @@ for idx, (x, label) in enumerate(((1.04, "ДАННЫЕ"), (5.16, "МОДЕЛЬ")
     circle(s, x, 5.67, .25, ORANGE if idx == 1 else WHITE)
     text(s, label, x-.05, 6.02, 1.8, .35, size=10, color="D5C5E1", bold=True)
 text(s, REPO, .93, 6.71, 9.2, .29, size=10, color="D5C5E1", font=MONO)
-text(s, DISCLAIMER, .93, 7.07, 10.5, .25, size=8.5, color="D5C5E1")
+text(s, FOOTER, .93, 7.07, 10.5, .25, size=8.5, color="D5C5E1")
 text(s, "01 / 06", 11.78, 7.07, .75, .25, size=9, color="D5C5E1", align=PP_ALIGN.RIGHT)
-notes(s, "Представиться; это учебный проект из публичного репозитория https://github.com/M1r0-dev/bda-churn-pipeline-homework . "
-      "Показать структуру GitHub. Не представлять оформление как официальный брендбук. "
-      "Тезис защиты: воспроизводимость существующей ретроспективной классификации, не прогноз следующего месяца.")
+notes(s, "РЕЧЬ — около 35 секунд. Мой проект — воспроизводимый конвейер классификации оттока. "
+      "Исходная точка — существующий notebook и стандартный RandomForest. Мой вклад — не новый алгоритм, "
+      "а сохранение исходного результата при переходе к проверяемой поставке: данные, код, окружение, "
+      "сохранённая модель, SQL-метрики и готовый BI. Важно: это учебная ретроспективная классификация "
+      "известной метки churned, а не обещание предсказать будущий уход клиентов. "
+      "На защите показываю публичный репозиторий https://github.com/M1r0-dev/bda-churn-pipeline-homework . "
+      "Обучение и BI можно повторить по инструкциям репозитория.")
 
 # 2 — problem and boundaries.
 s = prs.slides.add_slide(blank)
@@ -163,23 +166,26 @@ line(s, 6.94, 4.10, 12.1, 4.10, EDGE)
 text(s, "Что НЕ утверждаем", 6.94, 4.29, 4.84, .37, size=14, color=VIOLET, bold=True)
 text(s, "AUC на случайном split не доказывает прогноз будущего оттока: в признаках возможны последствия уже произошедшего ухода.",
      6.94, 4.76, 5.12, .83, size=12.4, color=MUTED)
-notes(s, "Открыть README.md: описание синтетических полных входов TDG S и оговорку в первых строках. "
-      "Из 200 000 меток 1 422 не имеют строк признаков и не участвуют. "
-      "Разбиение стратифицированное и случайное, окно признаков до 2025-12-30; временная утечка постановки возможна. "
-      "Команда демонстрации базового процесса из корня: python pipeline.py --config config.json . "
-      "Точность на будущих клиентах и production-эффект не заявлены.")
+text(s, "Положительный класс: 10,36% · preprocessing обучается только на train", .84, 6.28, 11.7, .42,
+     size=12.5, color=MUTED)
+notes(s, "РЕЧЬ — около 50 секунд. Используются полные синтетические входы TDG: 198 578 абонентов и десять признаков активности, "
+      "обращений и сетевых событий. Из 200 000 меток 1 422 не имеют признаков и не участвуют. "
+      "Положительный класс составляет 20 563 строки, около 10,36 процента. RandomForest имеет 100 деревьев, глубину 10 и seed 42. "
+      "Разбиение стратифицированное 60/20/20, preprocessing fit только на train; ключи и прямые служебные поля в признаки не входят. "
+      "Это защищает от части технических ошибок, но не от временной утечки: окно может содержать последствия уже произошедшего ухода. "
+      "Установка и обучение описаны в README.md, параметры в config.json; гиперпараметры и порог по test не подбирались.")
 
 # 3 — architecture, separate present model and target integrations.
 s = prs.slides.add_slide(blank)
 header(s, 3, "02 / поток данных", "Архитектура: модель — batch, BI — после обучения")
 pill(s, "ПРОВЕРЕННЫЙ БАЗОВЫЙ CLI", .78, 2.04, 2.73)
-pill(s, "ПРОВЕРЕНО: BATCH → POSTGRESQL · METABASE HEALTH", 6.64, 2.04, 5.92,
+pill(s, "ПРОВЕРЕНО 05.12: BATCH → SQL → ГОТОВЫЙ BI", 6.64, 2.04, 5.92,
      fill="F8E8DD", color="935024")
 # Four pipeline cards with connection arrows and separated zones.
 cards = [(.78, "01", "Входы", "Parquet + CSV\nconfig.json"),
          (3.72, "02", "Pipeline", "Проверки → split →\nRF → оценка"),
-         (6.70, "03", "Публикация", "artifacts/ →\nPostgreSQL"),
-         (9.67, "04", "Визуализация", "Metabase\nподключить в UI")]
+         (6.70, "03", "Публикация", "Метрики → PostgreSQL\nмодель → host"),
+         (9.67, "04", "Визуализация", "Metabase + bi-init\nготовый дашборд")]
 for x, num, name, desc in cards:
     rect(s, x, 2.79, 2.78, 2.02, WHITE, radius=True, stroke=EDGE)
     text(s, num, x+.19, 3.01, .58, .34, size=12, color=ORANGE, bold=True, font=MONO)
@@ -190,20 +196,21 @@ for x in (3.56, 6.54, 9.51):
     text(s, "›", x-.05, 3.54, .23, .42, size=21, color=VIOLET, bold=True)
 rect(s, .79, 5.19, 11.66, 1.12, PALE, radius=True)
 text(s, "DATA / DVC", 1.06, 5.38, 2.0, .34, size=12, color=PURPLE, bold=True)
-text(s, "snapshot data/features.parquet = исходный Git-вход по байтам · Google Drive upload не подтверждён",
+text(s, "Drive push/pull: новый clone и пустой cache · SHA-256 совпал (05.12)",
      3.0, 5.32, 9.0, .48, size=12, color=INK)
-text(s, "CI: pytest + Docker build — успешный GitHub Actions. Google Drive push/pull остаётся отдельной проверкой.",
+text(s, "Git: код / конфиг · DVC: snapshot данных · Docker: окружение · модель — на host, не в БД",
      .82, 6.53, 11.8, .29, size=11.5, color=MUTED)
-notes(s, "Демо сначала реального базового CLI: python pipeline.py --config config.json ; затем artifacts/metrics.json и artifacts/manifest.json . "
-      "Compose проверен: docker compose -p bda-submission-check up --build -d ; batch exit 0, PostgreSQL healthy, /api/health Metabase вернул status ok. "
-      "Для своего запуска сначала задать POSTGRES_PASSWORD и LOCAL_UID/LOCAL_GID по README, затем docker compose up --build . "
-      "PostgreSQL получает метрики только после успешного обучения, После подключения источника через UI Metabase читает БД и не обучает модель. "
-      "DVC snapshot должен быть byte-identical оригинальному bundled Git data/churn_features.parquet; Drive setup подготовлен, remote upload без ID/авторизации не подтверждён. "
-      "Действительный outcome CI/Docker build демонстрировать только после проверки Actions.")
+notes(s, "РЕЧЬ — около 60 секунд. Пайплайн проверяет входы, делит данные, обучает модель, оценивает и сохраняет её на host. "
+      "Только после успешного обучения SQL-обёртка публикует две строки val/test. Metabase читает метрики, но не обучает модель. "
+      "В Compose есть pipeline, db, bi и одноразовый bi-init: он автоматически создаёт администратора, подключение, вопросы и дашборд. "
+      "Git хранит код и конфиг; DVC с Google Drive — snapshot признаков. Реальный push и pull в новый clone с пустым cache проверены 05.12, SHA-256 совпал. "
+      "Оригинальные данные пока также остаются в Git для offline-запуска — это переходная схема, не полная миграция. "
+      "Манифест связывает текущую модель с SHA данных/кода/конфига и версиями пакетов; реестра версий моделей нет. "
+      "Для демонстрации архитектуры открыть architecture.md. Обновление материалов защиты не меняет методику обучения и исходные данные.")
 
 # 4 — metrics, actual baseline outcome.
 s = prs.slides.add_slide(blank)
-header(s, 4, "03 / демонстрация и результаты", "Фактические метрики test · CLI и Compose")
+header(s, 4, "03 / результаты", "ROC-AUC ≈ 0.97 — не 97% правильных ответов")
 metric_cards = [("ROC-AUC", "0.969582", PURPLE), ("F1", "0.688349", PURPLE),
                 ("Precision", "0.548513", INK), ("Recall", "0.923881", INK)]
 for j, (name, value, tint) in enumerate(metric_cards):
@@ -213,57 +220,57 @@ for j, (name, value, tint) in enumerate(metric_cards):
     text(s, name, x+.19, 2.69, 2.5, .33, size=13, color=MUTED)
     text(s, value, x+.17, 3.27, 2.58, .55, size=23, color=tint, bold=True, font=MONO)
 rect(s, .80, 4.47, 11.72, 1.36, PALE, radius=True)
-text(s, "$ python pipeline.py --config config.json", 1.11, 4.73, 9.55, .43,
-     size=16, color=PURPLE, font=MONO)
-text(s, "На выходе: model.joblib · metrics.json · manifest.json · splits.csv", 1.11, 5.24, 10.73, .32,
-     size=11, color=MUTED)
-text(s, "Порог 0.5 · test 39 716 строк · Compose совпал с baseline; пользовательский BI-дашборд пока не настроен.",
-     .85, 6.28, 11.72, .45, size=11.7, color=MUTED)
-notes(s, "Фактические test метрики из provenance/baseline_metrics.json и README: AUC 0.9695817244936411, "
-      "F1 0.6883493386483058, precision 0.5485128501299451, recall 0.9238813229571985. "
-      "Validation: AUC 0.9689088149805355, F1 0.6778992651012726. "
-      "Демонстрация: python pipeline.py --config config.json ; открыть artifacts/metrics.json, artifacts/manifest.json; "
-      "сравнить test-поля с provenance/baseline_metrics.json . "
-      "Числа — реальный локальный baseline; команда на слайде описывает повторение, не утверждает её выполнение во время выступления. "
-      "Высокая AUC не доказывает отсутствие temporal hindsight или обобщение на новые периоды.")
+text(s, "Высокую AUC трактуем осторожно: синтетика и ретроспектива", 1.11, 4.71, 10.85, .45,
+     size=17, color=PURPLE, bold=True)
+text(s, "Precision ≈ 55%: около 45% положительных срабатываний ошибочны. F1 — основная метрика.",
+     1.11, 5.23, 10.73, .36, size=11.8, color=MUTED)
+text(s, "Порог 0.5 · test 39 716 строк · BI: localhost:3000 → «Отток: качество модели»",
+     .85, 6.28, 11.72, .45, size=12, color=MUTED)
+notes(s, "РЕЧЬ — около 70 секунд. На test ROC-AUC равна 0.969582, F1 0.688349, precision 0.548513 и recall 0.923881 при пороге 0.5. "
+      "AUC оценивает ранжирование, а не долю правильных ответов. При 10.36 процента положительного класса ответ «никто не уйдёт» дал бы около 89.6 процента accuracy, "
+      "но нулевой F1. Модель находит около 92 процентов положительного класса, однако примерно 45 процентов её положительных срабатываний ошибочны. "
+      "Высокий AUC может объясняться разделимостью синтетики и ретроспективной постановкой: в признаках возможны последствия ухода. "
+      "Качество будущего прогноза не доказано. Результаты зафиксированы в provenance/baseline_metrics.json. "
+      "В конце коротко показать заранее открытый BI; если сервис недоступен, использовать docs/bi-dashboard.png. "
+      "Не запускать установку, OAuth и полное обучение во время доклада; логин выполнить заранее, секреты не показывать.")
 
 # 5 — verified vs unverified, engineering caveats.
 s = prs.slides.add_slide(blank)
-header(s, 5, "04 / надёжность", "Что подтверждено — и где ещё нужна проверка")
+header(s, 5, "04 / надёжность и код", "Quality gate: воспроизводимость и безопасный повтор")
 rect(s, .80, 2.06, 5.71, 3.85, WHITE, radius=True, stroke=EDGE)
 rect(s, 6.76, 2.06, 5.71, 3.85, WHITE, radius=True, stroke=EDGE)
 rect(s, 1.07, 2.34, .10, .43, GREEN)
 rect(s, 7.02, 2.34, .10, .43, ORANGE)
-text(s, "Проверено в текущей поставке", 1.35, 2.31, 4.78, .43, size=17, color=PURPLE, bold=True)
-text(s, "Нужны внешние действия", 7.31, 2.27, 4.76, .64, size=15, color=PURPLE, bold=True)
-for y, title, body in ((3.13, "Данные", "ключи, метки, SHA-256 и DVC snapshot"),
-                        (4.05, "Оценка", "81 тест; baseline и reload совпали"),
-                        (4.97, "Поставка", "batch → SQL; Metabase health; CI build")):
-    circle(s, 1.1, y+.10, .13, GREEN)
-    text(s, title, 1.42, y, 4.64, .30, size=13, color=INK, bold=True)
-    text(s, body, 1.42, y+.34, 4.64, .39, size=10.4, color=MUTED)
-for y, title, body in ((3.13, "DVC / Drive", "папка, OAuth и проверка push / pull"),
-                        (4.05, "Шаблон РТК ИТ", "перенос шести слайдов в оригинальный шаблон"),
-                        (4.97, "BI-дашборд", "создать администратора и графики в UI")):
+text(s, "Код: транзакционный UPSERT", 1.35, 2.31, 4.78, .43, size=17, color=PURPLE, bold=True)
+text(s, "Gate: приёмка изменений", 7.31, 2.27, 4.76, .64, size=16, color=PURPLE, bold=True)
+text(s, 'ON CONFLICT (split) DO UPDATE SET\n  auc = EXCLUDED.auc,\n  f1 = EXCLUDED.f1,\n  "precision" = EXCLUDED."precision",\n  recall = EXCLUDED.recall,\n  threshold = EXCLUDED.threshold',
+     1.12, 3.12, 5.02, 1.75, size=12.5, color=PURPLE, font=MONO, valign=MSO_ANCHOR.TOP)
+text(s, "Одна транзакция для val/test.\nПовторный запуск — без дубликатов.",
+     1.12, 5.07, 5.0, .57, size=12.5, color=MUTED)
+for y, title, body in ((3.13, "110 тестов", "baseline, split, train-only fit, reload"),
+                        (4.05, "CI", "DVC → pytest → Compose → Docker build"),
+                        (4.97, "Интеграции", "Drive round-trip; фактические API / UI BI")):
     circle(s, 7.06, y+.10, .13, ORANGE)
-    text(s, title, 7.36, y, 4.72, .30, size=13, color=INK, bold=True)
-    text(s, body, 7.36, y+.34, 4.72, .39, size=10.4, color=MUTED)
-text(s, "Ограничение: файлы артефактов атомарны по одному; весь набор не транзакционен. При сбое нужен повторный запуск.",
-     .84, 6.28, 11.65, .45, size=11.4, color=MUTED)
-notes(s, "Приёмка 2026-12-05: полный pytest 81 passed; Compose pipeline exit 0, PostgreSQL healthy, две строки val/test совпали с baseline; повторный upsert не добавил дубликаты. "
-      "Metabase /api/health вернул status ok; пользователь/дашборд намеренно не созданы вместо владельца. GitHub Actions успешно выполнил pytest и Docker build. "
-      "Демо: python -m pytest -q ; docker compose config -q ; docker compose up --build . "
-      "Точные команды и ссылки CI — docs/submission-verification.md. " 
-      "Проверки не исключают временной утечки; train-only fit устраняет только leakage между выборками при обучении трансформеров. "
-      "Запись артефактов атомарна пофайлово, набор файлов не транзакционен; повторный запуск переобучает модель.")
+    text(s, title, 7.36, y, 4.72, .30, size=14, color=INK, bold=True)
+    text(s, body, 7.36, y+.34, 4.72, .39, size=11, color=MUTED)
+text(s, "Фрагмент: compose_pipeline.py:22–46 · Инженерный gate ≠ допуск модели в production",
+     .84, 6.28, 11.65, .45, size=12, color=MUTED)
+notes(s, "РЕЧЬ — около 70 секунд. На слайде реальный SQL-фрагмент из compose_pipeline.py. Он выполняется внутри контекстного менеджера соединения: "
+      "val и test публикуются в одной транзакции, а ON CONFLICT обновляет существующие строки. Ошибка публикации откатывает SQL; дубликаты не накапливаются. "
+      "Инженерный quality gate включает 110 тестов, совпадение восьми метрик baseline, корректность split и train-only fit, reload модели, DVC pointer, Compose config и Docker build. "
+      "Приёмка интеграций 05.12 подтверждена receipts: реальный Drive restore, запросы Metabase и визуальная проверка BI. "
+      "Локальные тесты выполняются перед публикацией; исторические облачные проверки отделены от новых проверок материалов. "
+      "Такой gate доказывает воспроизводимость, а не научную валидность будущего прогноза. Branch protection не заявляется. "
+      "Открыть compose_pipeline.py:22–46; не открывать файлы окружения и не выводить полный docker compose config с секретами. "
+      "Артефакты на диске заменяются по одному, весь ML+SQL запуск не является единой транзакцией.")
 
 # 6 — next steps and precise takeaway.
 s = prs.slides.add_slide(blank)
-header(s, 6, "05 / вывод", "Следующий шаг — честная временная постановка", dark=True)
+header(s, 6, "05 / контроль и развитие", "Что контролировать — и что ещё предстоит", dark=True)
 for n, (heading, desc) in enumerate((
-    ("01  Исторические срезы", "Признаки строго до даты решения; цель — отток в будущем окне."),
-    ("02  Out-of-time test", "Проверка на более позднем периоде, отдельный аудит post-factum полей."),
-    ("03  Завершить внешние шаги", "Подключить Google Drive, официальный шаблон РТК ИТ и BI-дашборд."),
+    ("01  План алертов — не реализован", "F1 < 0.65 · Recall < 0.90 · Precision < 0.50 · AUC < 0.94\nЭто примеры порогов, а не проверенный SLA; нужна калибровка на validation."),
+    ("02  Отечественная альтернатива", "DataLens Яндекса: PostgreSQL, self-hosted. Рассмотрен, не внедрён и не бенчмаркался."),
+    ("03  До будущего прогноза", "Исторические срезы и out-of-time. Shuffle AUC 0.6366 вместо ≈0.5: причина не установлена."),
 )):
     yy = 2.23+n*1.12
     circle(s, .85, yy+.15, .12, ORANGE)
@@ -272,12 +279,14 @@ for n, (heading, desc) in enumerate((
 rect(s, .82, 5.73, 11.67, .81, "5B4074", radius=True)
 text(s, "Итог: воспроизводимая ретроспективная классификация ≠ готовый прогноз будущего оттока",
      1.09, 5.88, 10.95, .48, size=14, color=WHITE, bold=True)
-notes(s, "Заключение: результат защищает корректный инженерный рефакторинг и прозрачные границы оценки. "
-      "Следующая исследовательская задача — построить исторические снимки до даты решения, определить будущий churn_30d, "
-      "отделить по времени train/test, проверить leakage, несколько seed и интервалы неопределённости. "
-      "Перед сдачей проверить репозиторий https://github.com/M1r0-dev/bda-churn-pipeline-homework , "
-      "GitHub Actions, docker compose up и BI по фактическим логам; DVC remote upload отдельно после авторизации. "
-      "Нельзя выдавать планируемую конфигурацию за успешное развёртывание или заявлять продакшен-качество.")
+notes(s, "РЕЧЬ — около 75 секунд. Сейчас четыре метрики уже доступны в BI; пятый операционный сигнал — успешность запуска pipeline и bi-init. "
+      "Алерт при ненулевом exit code требует внимания. Автоматической доставки уведомлений пока нет, как и истории всех запусков в таблице: она хранит только последние val/test. "
+      "Пороги F1 .65, recall .90, precision .50 и AUC .94 — иллюстрация будущих правил, не реализованный и не откалиброванный SLA. "
+      "Как отечественную альтернативу BI рассмотрел DataLens Яндекса: есть PostgreSQL и самостоятельное развёртывание; источник https://github.com/datalens-tech/datalens . "
+      "Его не разворачивал и сравнительную производительность не измерял; текущий Metabase выбран как уже проверенная интеграция. Весь стек с GitHub и Google Drive не отечественный. "
+      "Для будущего прогноза нужны корректные исторические срезы и out-of-time test. В текущем sanity train-only shuffle дал AUC .636593 вместо около .5; причина не установлена. "
+      "Вторая независимая перестановка дала .498504, но не снимает первый вопрос и не доказывает отсутствие утечки. Нужны несколько seed и интервалы неопределённости. "
+      "Итог: моя работа — проверяемая инженерная поставка, не обещание production-прогноза. Ответы комиссии и безопасный demo-сценарий в docs/defense-qa.md.")
 
 assert len(prs.slides) == 6
 prs.save(OUT)
