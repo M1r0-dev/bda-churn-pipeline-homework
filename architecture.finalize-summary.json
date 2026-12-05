@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/candidate.json",
+    "sha256": "8552307aa114bb0c3eca91b88d58eafa3d68be8362f7e6b6723b41e45755e09f",
+    "bytes": 3816
+  },
+  "artifact": {
+    "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
+    "sha256": "8cbcd6fdcb741974bb225d19ec2f8377197a3098b022c6b9d61e3d4d99d158e2",
+    "bytes": 843613
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"ru\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "architecture",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "ru",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.finalize.json",
+    "summaryReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.finalize-summary.json",
+    "browserCheckReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-05T12:29:13.827Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-05T12:29:13.827Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4293,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

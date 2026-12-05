@@ -282,7 +282,7 @@ def _validate_output_paths(config: dict) -> dict:
 
     Конфиг может быть кастомным (Docker, CI), поэтому имена проверяются после
     разрешения путей: никакой выходной файл не должен совпасть ни с другим
-    выходным, ни с features/churn/config/pipeline.py.
+    выходным, ни с входами, конфигом и обоими Python entrypoint.
     """
     artifacts_config = config["artifacts"]
     artifacts_dir = _resolve_path(config, artifacts_config["dir"])
@@ -306,6 +306,7 @@ def _validate_output_paths(config: dict) -> dict:
         "churn": _resolve_path(config, config["data"]["churn_path"]),
         "config": Path(config["_config_path"]),
         "pipeline": Path(__file__).resolve(),
+        "compose_entrypoint": Path(__file__).resolve().with_name("compose_pipeline.py"),
     }
     for output_name, output_path in outputs.items():
         for input_name, input_path in inputs.items():
