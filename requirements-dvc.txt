@@ -2,3 +2,6 @@ dvc==3.63.0
 dvc-gdrive==3.0.1
 # DVC 3.63 uses a private pathspec API removed in 1.x.
 pathspec==0.12.1
+# PyDrive2 caps pyOpenSSL; 22.0 imports removed symbols with modern cryptography.
+pyOpenSSL==24.2.1
+cryptography==43.0.3

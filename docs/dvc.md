@@ -17,7 +17,7 @@ dvc status
 
 ## Подключить реальную папку Google Drive
 
-**Папка и авторизация не предоставлены. Remote не выдуман, `dvc push`/`dvc pull` с Google Drive не проверены. Этот пункт сдачи пока требует действия владельца.**
+**Владелец предоставил папку, default remote `gdrive` настроен на `gdrive://1kIsRJBfAOQJRDsoWtbTuxEyE7gnL1DRB`. Стандартное OAuth-приложение DVC заблокировано Google при попытке входа; нужен собственный OAuth Desktop client. Удалённые `push`/`pull` пока не подтверждены.**
 
 Создайте папку Drive, скопируйте её ID из `https://drive.google.com/drive/folders/ID`, дайте своему Google-аккаунту доступ на запись. В активном окружении проекта:
 

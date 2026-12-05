@@ -12,7 +12,7 @@
 
 | Пункт | Реализация |
 |---|---|
-| DVC | Инициализирован; snapshot признаков и hash-pointer. **Google Drive remote/push требуют папки и авторизации владельца** — [инструкция](<docs/dvc.md>). |
+| DVC | Инициализирован; snapshot признаков и hash-pointer. **Google Drive remote настроен; push/pull ждут собственного OAuth-клиента владельца, стандартное приложение заблокировано Google** — [инструкция](<docs/dvc.md>). |
 | Docker Compose | `pipeline` + PostgreSQL `db` + Metabase `bi`, ожидание готовности БД, постоянные volumes — [конфигурация](<docker-compose.yml>). |
 | CI | pytest, проверка snapshot/Compose и сборка Docker на каждый push и PR — [workflow](<.github/workflows/ci.yml>). Это CI, не автоматический production deploy и не push в registry. |
 | README и схема | Этот документ, [Mermaid и описание потоков](<architecture.md>), [HTML](<architecture.html>). |
