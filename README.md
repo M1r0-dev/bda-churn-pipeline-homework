@@ -1,138 +1,148 @@
-# Конвейер классификации оттока
+# Воспроизводимый конвейер классификации оттока
 
-Учебный рефакторинг в воспроизводимый CLI: загрузка готовых признаков, проверка данных, стратифицированное разбиение, обучение RandomForest, оценка и сохранение полного sklearn Pipeline. Реализация — [pipeline.py](<pipeline.py>), параметры — [config.json](<config.json>).
+[![CI](https://github.com/M1r0-dev/bda-churn-pipeline-homework/actions/workflows/ci.yml/badge.svg)](https://github.com/M1r0-dev/bda-churn-pipeline-homework/actions/workflows/ci.yml)
 
-**Это ретроспективная классификация `churned`, не честный прогноз будущего оттока.** Признаки могут отражать последствия уже произошедшего ухода (temporal hindsight). Обучение преобразований только на train устраняет межвыборочную утечку fit, но не исправляет временную постановку задачи. Высокая AUC не доказывает качество будущего прогноза; подробнее [протокол оценки](<docs/evaluation_protocol.md>).
+**Репозиторий для сдачи:** https://github.com/M1r0-dev/bda-churn-pipeline-homework
 
-## Происхождение и данные
+Учебный BDA-проект: полные синтетические данные TDG → проверки → train/validation/test → RandomForest → сохранённая модель и метрики → PostgreSQL → Metabase. Реализация обучения: [pipeline.py](<pipeline.py>); конфигурация: [config.json](<config.json>); [архитектурная схема Mermaid](<architecture.md>); [HTML-схема](<architecture.html>).
 
-Основа проекта — notebook лабораторной 6.1 и десять признаков HW5. Для сравнения в репозитории сохранены [исходные функции](<provenance/original_functions.py>), [описание признаков](<provenance/features_report.md>) и [метрики исходной реализации](<provenance/baseline_metrics.json>).
+**Это ретроспективная классификация `churned`, не прогноз будущего оттока.** Признаки могут отражать последствия уже произошедшего ухода. Train-only fit исключает обучение preprocessing на holdout, но не устраняет временную утечку постановки. Высокая AUC не доказывает качество будущего прогноза — [протокол оценки](<docs/evaluation_protocol.md>).
 
-В репозиторий включены **полные синтетические таблицы TDG**:
+## Статус сдачи
 
-- [churn_features.parquet](<data/churn_features.parquet>) — 198 578 абонентов, ключ и 10 признаков;
-- [churn_truth.csv](<data/churn_truth.csv>) — 200 000 синтетических абонентов; используется только `churned`;
-- все строки признаков имеют метку, 1 422 дополнительные строки эталона не используются;
-- генератор TDG 1.0.0, уровень S, seed 20260827; окно признаков `[2025-11-30, 2025-12-30)`.
+| Пункт | Реализация |
+|---|---|
+| DVC | Инициализирован; snapshot признаков и hash-pointer. **Google Drive remote/push требуют папки и авторизации владельца** — [инструкция](<docs/dvc.md>). |
+| Docker Compose | `pipeline` + PostgreSQL `db` + Metabase `bi`, ожидание готовности БД, постоянные volumes — [конфигурация](<docker-compose.yml>). |
+| CI | pytest, проверка snapshot/Compose и сборка Docker на каждый push и PR — [workflow](<.github/workflows/ci.yml>). Это CI, не автоматический production deploy и не push в registry. |
+| README и схема | Этот документ, [Mermaid и описание потоков](<architecture.md>), [HTML](<architecture.html>). |
+| Защита | [6 слайдов PPTX](<docs/defense.pptx>), [PDF](<docs/defense.pdf>), [заметки и регенерация](<docs/presentation.md>). **Макет неофициальный: официальный шаблон РТК ИТ не предоставлен.** |
 
-Состав, ограничения популяции и происхождение: [описание данных](<data/README.md>), [SHA-256 входов](<data/source_manifest.json>), [паспорт TDG](<provenance/tdg_passport.json>). Повторно генерировать сырые CDR или обращаться к внешним каталогам HW4/HW5 не требуется.
+Фактические проверки текущей поставки и оставшиеся внешние действия: [отчёт приёмки](<docs/submission-verification.md>). Наличие конфигурации не означает успешную удалённую загрузку или production-развёртывание.
 
-## Структура проекта
+## Данные и постановка
 
-```text
-.
-├── pipeline.py              # функции и CLI
-├── config.json              # параметры и относительные пути
-├── requirements.txt         # фиксированные зависимости
-├── Dockerfile               # образ Python 3.11
-├── data/                    # полные входы и паспорт SHA-256
-├── provenance/              # исходные функции, признаки, baseline, паспорт TDG
-├── tests/                   # unittest и full-data контракт
-├── docs/                    # план и протокол оценки
-├── experiments/             # журнал фактических запусков
-├── README.md
-├── architecture.md          # Mermaid и источники
-├── architecture.html        # standalone-схема
-├── refactoring_report.md
-├── verification.json        # наблюдённые результаты приёмки
-└── artifacts/               # генерируется при запуске, gitignored
-```
+В Git включены полные синтетические входы, поэтому обычный запуск не зависит от Google Drive:
 
-Локальный исходный notebook `InnopolisBigData6_1.ipynb`, его каталоги `project_6.1/` и `processed/` сохранены локально без изменений, но исключены из Git. Они не требуются для запуска поставляемого CLI; в публичную поставку входят извлечённые [исходные функции](<provenance/original_functions.py>) и [baseline](<provenance/baseline_metrics.json>).
+- [Признаки Parquet](<data/churn_features.parquet>): 198 578 абонентов, ключ и 10 числовых признаков HW5.
+- [Метки CSV](<data/churn_truth.csv>): 200 000 абонентов; используется только `churned`. 1 422 строки без признаков не участвуют.
+- TDG 1.0.0, уровень S, seed 20260827; окно признаков `[2025-11-30, 2025-12-30)`.
+- [Происхождение данных](<data/README.md>), [SHA-256 паспорт](<data/source_manifest.json>), [паспорт TDG](<provenance/tdg_passport.json>), [исходные функции notebook](<provenance/original_functions.py>).
 
-## Установка и запуск
+## Локальная установка и запуск
 
-Все команды ниже выполняются **из корня репозитория**: в исходной учебной директории это `lab2` (из родительского каталога выполните `cd lab2`), после клонирования — `bda-churn-pipeline-homework` (выполните `cd bda-churn-pipeline-homework`). Требуются Python 3.11 с модулем venv и pip; CPU достаточно, GPU/API-ключи не нужны.
+CPU, Python **3.11**, около 1 ГБ свободного места для окружения/артефактов. Команды — из корня clone:
 
 ```bash
+git clone https://github.com/M1r0-dev/bda-churn-pipeline-homework.git
+cd bda-churn-pipeline-homework
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m pip check
+python -m pytest -q
 python pipeline.py --config config.json
 ```
 
-Версии основных и транзитивных зависимостей зафиксированы в [requirements.txt](<requirements.txt>). Проверенное окружение: CPython 3.11.18, Linux x86_64. Без активации venv можно использовать `.venv/bin/python` вместо `python`.
+[ML/runtime-зависимости](<requirements.txt>) отделены от [тестовых](<requirements-dev.txt>) и [DVC](<requirements-dvc.txt>). Для одного обучения достаточно runtime. Для тестов не нужны Docker, БД и Google-ключи.
+
+В [конфигурации](<config.json>) задаются список/порядок признаков, пути, seed, RF, порог и имена выходов. Все относительные пути разрешаются **от каталога самого конфига**. По умолчанию: stratified 60/20/20, seed 42, RF 100 деревьев/depth 10, balanced, порог 0.5. Преобразования fit только на train: whitelist → float64 → inf в NaN → заполнение 0 → StandardScaler → RandomForest. Ключ, метка и исключённые поля не являются признаками; неверные ключи/метки/типы и опасные выходные пути отвергаются.
+
+## Docker Compose: pipeline + db + bi
+
+Нужны Docker Engine и Compose v2+, сеть для первой сборки/загрузки образов. Создайте локальный пароль, **не коммитьте его**:
 
 ```bash
-python -m unittest discover -s tests -v
+# Однократно, если .env ещё нет; существующий файл не заменяется.
+(umask 077; set -o noclobber; printf 'POSTGRES_PASSWORD=%s\nLOCAL_UID=%s\nLOCAL_GID=%s\n' \
+  "$(openssl rand -hex 24)" "$(id -u)" "$(id -g)" > .env)
+docker compose config --quiet
+mkdir -p artifacts
+docker compose up --build
 ```
 
-Набор включает unit-, контрактные и full-data проверки по публичному baseline; тесты изолируют свои выходы во временных каталогах. При ошибке выполнения CLI пишет traceback в лог/stderr и возвращает 1; ошибка аргументов argparse возвращает 2, успешный запуск — 0.
+`pipeline` — одноразовый batch: после обучения и публикации двух строк метрик завершается с кодом 0. `db` и `bi` остаются запущенными; это нормально. В другом терминале:
 
-## Конфигурация и обработка
-
-В [config.json](<config.json>) пути к входам и каталогу результатов разрешаются **относительно самого конфига**, не текущей директории. Разделы:
-
-| Раздел | Назначение |
-|---|---|
-| `data` | Пути Parquet/CSV, ключ, метка, список и порядок числовых признаков (`feature_columns`) |
-| `preprocessing` | `test_size=0.4` — весь holdout; `val_size=0.5` — доля validation внутри holdout; seed 42; заполнение 0 |
-| `model` | RF: 100 деревьев, depth 10, min split 10, min leaf 5, balanced, seed 42, n_jobs 4 |
-| `evaluation` | Фиксированный порог 0.5, без подбора по test |
-| `artifacts`, `logging` | Каталог, имена выходов, уровень/формат лога |
-
-`data.feature_columns` — единственный источник списка и порядка признаков для всех этапов и артефактов. По умолчанию используются десять признаков HW5; для выбора подмножества, перестановки или добавления числовой колонки из входного Parquet достаточно изменить конфиг. Список должен быть непустым, без дубликатов, ключа, метки и колонок из `excluded_columns`. Менять Python-код не требуется.
-
-Отбор по именам → приведение числовых nullable-колонок к float64 → ±inf в NaN → заполнение константой 0 → StandardScaler → RandomForest. Весь Pipeline обучается только на train; validation/test проходят только преобразование и оценку. Идентификатор и постфактум-поля не входят в whitelist. Строковые/object-признаки отвергаются, а не молча преобразуются в нули. Дубликаты/пустые ключи, непокрытые метками строки признаков, некорректная метка и конфликт путей приводят к отказу.
-
-## Артефакты
-
-Каталог `artifacts/` создаётся автоматически; имена задаются конфигом:
-
-| Файл | Содержимое |
-|---|---|
-| `model.joblib` | Полный обученный Pipeline, включая отбор колонок, обработку пропусков и scaler |
-| `features.json` | Список признаков в порядке, заданном конфигом |
-| `metrics.json` | Threshold и ROC-AUC/F1/precision/recall для val/test |
-| `manifest.json` | SHA-256 входов, кода и конфига; версии среды; параметры; размеры сплитов; reload-проверка |
-| `splits.csv` | `subscriber_key,split` для всех 198 578 строк признаков |
-| `pipeline.log` | Этапы, длительность, предупреждения и ошибки; перезаписывается |
-
-Каждый запуск **переобучает**, кеша нет. Пять содержательных файлов заменяются по одному через временный файл и `os.replace`, без накопления копий. Это не транзакция всего набора: после сбоя возможен смешанный набор; повторите полный запуск. Параллельные писатели в один каталог не поддерживаются. Время находится только в логе; стабильность SHA проверена между одинаковыми запусками в одном окружении. При смене Python/пакетов manifest и сериализация могут отличаться.
-
-Пример загрузки (только доверенный локальный joblib — не загружайте чужие pickle):
-
-```python
-import joblib
-import pandas as pd
-
-model = joblib.load("artifacts/model.joblib")
-rows = pd.read_parquet("data/churn_features.parquet").head(100)
-probabilities = model.predict_proba(rows)[:, list(model.classes_).index(1)]
-labels = (probabilities >= 0.5).astype(int)
+```bash
+docker compose ps -a
+docker compose logs pipeline
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "TABLE model_metrics;"'
 ```
 
-## Docker
+Откройте **http://localhost:3000**, создайте локального администратора Metabase и подключите PostgreSQL: host **db**, port **5432**, database/user — из Compose, password — из локального `.env`. Host `localhost` внутри BI-контейнера неверен. Инструкция с SQL и настройкой доступа — [BI](<docs/bi.md>). Для учебного подключения используется пользователь БД из Compose; для общей среды создайте отдельную read-only роль.
 
-Нужны доступный Docker daemon и сеть для первой загрузки образа/пакетов. [Dockerfile](<Dockerfile>) использует Python 3.11-slim с фиксированным digest, устанавливает pinned wheels и копирует полные входные данные. Контекст ограничен [.dockerignore](<.dockerignore>); результаты не встраиваются в образ.
+Повторное обучение и остановка (после изменения конфига или данных обязательно пересоберите образ):
+
+```bash
+docker compose build pipeline
+docker compose run --rm pipeline
+docker compose down
+```
+
+Повторный запуск обновляет val/test в `model_metrics` транзакционно, не копит дубликаты. Volumes БД и настроек BI сохраняются при `down`; **не используйте `down -v`, если нужны результаты**. BI и PostgreSQL опубликованы только на loopback host; внутри Compose-сети БД доступна как `db`. Подробности и ограничения persistence — [BI](<docs/bi.md>).
+
+Базовый образ можно запускать без БД (сохраняется прежний CLI):
 
 ```bash
 docker build -t churn-homework:local .
 mkdir -p artifacts
-docker run --rm \
-  --user "$(id -u):$(id -g)" \
-  -v "$(pwd)/artifacts:/app/artifacts" \
-  churn-homework:local
+docker run --rm --user "$(id -u):$(id -g)" \
+  -v "$(pwd)/artifacts:/app/artifacts" churn-homework:local
 ```
 
-В образе рабочая директория `/app`, CMD — `python pipeline.py --config config.json`. Bind mount оставляет шесть результатов на host после удаления контейнера. Запуск от UID/GID host предотвращает root-owned файлы; каталог должен быть доступен этому пользователю на запись. Без `--user` образ работает от root. Команды рассчитаны на Linux shell; проверена платформа linux/amd64.
+В Compose используется [обёртка публикации](<compose_pipeline.py>): сначала успешный CLI, затем SQL. При отказе БД результат обучения остаётся на диске, но контейнер возвращает 1; нужна повторная попытка. Весь запуск ML + SQL не является единой транзакцией.
 
-## Проверенные результаты
+## DVC и Google Drive
 
-На полных данных при seed 42: train **119 146**, validation **39 716**, test **39 716**. Результаты сравнения с исходной реализацией приведены в [журнале эксперимента](<experiments/001-refactoring-equivalence.md>):
+```bash
+python -m pip install -r requirements-dvc.txt
+python scripts/prepare_dvc_snapshot.py
+dvc add data/features.parquet
+dvc status
+```
+
+[Snapshot-pointer](<data/features.parquet.dvc>) версионирует байт-идентичную копию входного Parquet. Исходный вход пока оставлен в Git ради автономности и совместимости — это **переходный вариант, не полная миграция данных из Git**. Тест сопоставляет pointer с фактическим входом обучения. [Скрипт восстановления](<scripts/prepare_dvc_snapshot.py>) проверяет SHA-256 исходника и отказывается затирать отличающиеся данные.
+
+Чтобы завершить пункт Google Drive, нужны реальная папка и OAuth владельца. Точные команды `dvc remote add --default gdrive ...`, `dvc push` и проверка восстановления из нового clone — в [инструкции DVC](<docs/dvc.md>). Фиктивный remote и чужие ключи в репозиторий не добавлялись.
+
+## Артефакты и результаты
+
+Каталог `artifacts/` создаётся при обучении и исключён из Git; Compose монтирует его на host.
+
+| Имя | Содержимое |
+|---|---|
+| `model.joblib` | Полный sklearn Pipeline: отбор, preprocessing, RandomForest |
+| `features.json` | Упорядоченный список признаков |
+| `metrics.json` | ROC-AUC, F1, precision, recall val/test; threshold |
+| `manifest.json` | SHA-256 данных/кода/конфига, версии, параметры, размеры split, reload check |
+| `splits.csv` | Ключ абонента и назначение train/val/test |
+| `pipeline.log` | Шаги, длительности и ошибки |
+
+Полный датасет: train **119 146**, validation **39 716**, test **39 716**. [Реально выполненный исходный baseline](<provenance/baseline_metrics.json>):
 
 | Выборка | ROC-AUC | F1 | Precision | Recall |
 |---|---:|---:|---:|---:|
 | validation | 0.968909 | 0.677899 | 0.536835 | 0.919523 |
 | test | 0.969582 | 0.688349 | 0.548513 | 0.923881 |
 
-Метрики совпали с реально запущенным исходным baseline; вероятности после загрузки проверены на 39 716 test-строках с допуском 1e-12 относительно baseline. Два последовательных локальных CLI завершились с кодом 0, SHA пяти файлов совпали (лог исключён). Проверка от 2026-11-24: **63 теста, OK**; текущий Docker-образ собран и дважды запущен с volume от пользователя хоста. Метрики и пять артефактов совпали с локальным запуском. Подробности — в [отчёте](<refactoring_report.md>); [verification.json](<verification.json>) сохраняет результаты предыдущей версии от 2026-11-20.
+Загрузка модели — только из доверенного источника (joblib/pickle может выполнить код):
 
-Один train-label-only shuffle дал validation AUC 0.636593 и **не прошёл** ожидаемый диапазон 0.45–0.55. При независимом перемешивании train и validation меток AUC 0.498504; это не отменяет первый неуспешный sanity и не доказывает отсутствие временной утечки. Два одинаковых запуска — проверка инженерной повторяемости, не независимые seed и не оценка неопределённости.
+```python
+import joblib
+import pandas as pd
+model = joblib.load("artifacts/model.joblib")
+rows = pd.read_parquet("data/churn_features.parquet").head(100)
+probabilities = model.predict_proba(rows)[:, list(model.classes_).index(1)]
+```
 
-## Документация
+Каждый запуск переобучает модель, кеша нет. Замена файлов атомарна по одному, но не для всего набора; параллельные писатели в один каталог не поддерживаются. `manifest` и сериализация могут отличаться при смене окружения. Исторический train-label-only shuffle sanity не прошёл диапазон 0.45–0.55; это не скрыто и требует дальнейшего исследования — [журнал эксперимента](<experiments/001-refactoring-equivalence.md>). Независимое перемешивание обоих наборов дало AUC 0.498504, но не доказывает отсутствия временной утечки.
 
-- [Архитектура и Mermaid](<architecture.md>) и [интерактивная HTML-схема](<architecture.html>) — этапы одного процесса, не микросервисы.
-- [Отчёт по рефакторингу](<refactoring_report.md>) — изменения, найденные проблемы и фактические проверки.
-- [Протокол оценки](<docs/evaluation_protocol.md>) — исходная постановка, leakage и ограничения.
+## CI и материалы защиты
+
+[GitHub Actions](<.github/workflows/ci.yml>) на `push`/`pull_request`: Python 3.11 → установка/pip check → offline DVC snapshot → pytest → Compose config → Docker build. Google credentials не требуются. Автодеплой и публикация в registry не заявлены.
+
+- [Архитектура и Mermaid](<architecture.md>), [HTML-схема](<architecture.html>).
+- [Презентация PPTX](<docs/defense.pptx>), [PDF](<docs/defense.pdf>), [заметки и источник](<docs/presentation.md>): титул → задача → архитектура → результаты → надёжность → выводы.
+- [Проверки текущей поставки](<docs/submission-verification.md>), [отчёт по рефакторингу](<refactoring_report.md>), [протокол оценки](<docs/evaluation_protocol.md>).
+
+Для финальной защиты остаются внешние действия: подключить и проверить реальный Google Drive remote; перенести слайды в официальный шаблон РТК ИТ после его предоставления.

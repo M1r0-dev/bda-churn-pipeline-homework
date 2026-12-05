@@ -17,6 +17,7 @@ services:
 
   pipeline:
     build: .
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     command: ["python", "compose_pipeline.py", "--config", "config.json"]
     environment:
       PGHOST: db

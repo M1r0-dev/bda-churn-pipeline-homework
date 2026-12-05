@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import importlib.util
 import shutil
+import re
+from zipfile import ZipFile
 
 import pytest
 import yaml
@@ -95,6 +97,20 @@ def test_custom_config_cannot_overwrite_compose_entrypoint(tmp_path, output, ali
     with pytest.raises(ValueError, match="compose_entrypoint"):
         module.run_pipeline(path)
     assert wrapper.read_bytes() == b"entrypoint must survive"
+
+
+def test_compose_pipeline_uses_configurable_host_file_owner():
+    compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
+    assert compose["services"]["pipeline"].get("user") == "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+
+
+def test_submission_contains_six_editable_slides_and_documentation():
+    with ZipFile(ROOT / "docs/defense.pptx") as deck:
+        slides = [name for name in deck.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", name)]
+        assert len(slides) == 6
+    assert (ROOT / "docs/defense.pdf").read_bytes().startswith(b"%PDF-")
+    for name in ("README.md", "architecture.md", "architecture.html", "docs/submission-verification.md"):
+        assert (ROOT / name).is_file(), name
 
 
 def test_ci_tests_before_build_on_every_push():

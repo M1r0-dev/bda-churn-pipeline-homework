@@ -1,67 +1,96 @@
-# Архитектура конвейера
+# Архитектура: от синтетических источников до модели и BI
 
-[Интерактивная HTML-схема](architecture.html) показывает основные этапы конвейера. Mermaid ниже описывает поток данных; ссылки на реализацию приведены в таблице.
+[Standalone HTML-схема](<architecture.html>) · [инструкция запуска](<README.md>) · [Compose](<docker-compose.yml>)
 
-## Слои и потоки
+HTML проверен автоматическими artifact/browser gates; подписи русские, элементы управления viewer — на английском. Mermaid ниже показывает полную систему и детальный порядок выполнения.
 
-Это один batch-процесс, а не набор сетевых сервисов. [pipeline.py](<pipeline.py>) управляет последовательными этапами; [config.json](<config.json>) определяет пути, параметры и упорядоченный список признаков `data.feature_columns`. Этот список применяется при загрузке, разбиении, обучении и сохранении артефактов. Mermaid ниже разворачивает тот же путь подробнее: модель сначала сохраняется и загружается для проверки, затем фиксируются метрики и manifest.
+Основное обучение — один batch-процесс [pipeline.py](<pipeline.py>), а не микросервисы. Compose добавляет PostgreSQL и Metabase вокруг него. База хранит **метрики**, не входные признаки и не сериализованную модель. Модель сохраняется в bind mount на host; BI не участвует в обучении.
+
+## Система целиком
 
 ```mermaid
 flowchart TD
-  subgraph inputs[Входы и конфигурация]
-    C[config.json: пути, признаки, seed, RF, порог, имена]
-    F[data/churn_features.parquet: 198578 строк]
-    T[data/churn_truth.csv: 200000 меток]
-  end
-  C --> R[CLI: run_pipeline / load_config]
-  R --> P[Проверка схемы конфига и конфликтов выходных путей]
-  P --> L[load_data / _load_inputs: ключи и whitelist, left join one_to_one]
-  F --> L
-  T --> L
-  L --> S[preprocess: stratified 60/20/20, seed 42]
-  S -->|train X/y| M[train_model: fit полного Pipeline]
-  subgraph transforms[Сериализуемый sklearn Pipeline]
-    Q[Выбор имён из config + float64 cast]
-    N[inf → NaN → заполнение 0]
-    SC[StandardScaler]
-    RF[RandomForestClassifier]
-    Q --> N --> SC --> RF
-  end
-  M -.->|состав модели| Q
-  M --> E[evaluate: фиксированный порог 0.5]
-  S -->|validation/test X/y| E
-  E --> A[Запись модели, списка признаков и splits]
-  A --> J[artifacts/model.joblib]
-  A --> FS[artifacts/features.json + splits.csv]
-  J --> RC[Загрузка Pipeline: проверка вероятностей на test]
-  M -->|вероятности до сохранения| RC
-  RC --> OUT[Запись metrics.json + manifest.json]
-  OUT --> O[artifacts/: метрики, SHA и версии среды]
-  R --> LOG[artifacts/pipeline.log: mode=w + stderr]
+  TDG["Синтетические источники TDG: CDR, обращения, сеть"]
+  HW5["Готовые признаки HW5: историческая внешняя подготовка"]
+  F["Git: data/churn_features.parquet — 198578 строк"]
+  T["Git: data/churn_truth.csv — 200000 меток"]
+  DVC["DVC snapshot: data/features.parquet — те же байты"]
+  DRIVE["Google Drive: требуется папка и OAuth владельца"]
+  CFG["config.json: whitelist, seed 42, RF, порог 0.5"]
+  P["Compose pipeline: compose_pipeline.py вызывает run_pipeline"]
+  V["Проверки ключей, меток, типов и one-to-one left join"]
+  S["Stratified split 60/20/20"]
+  M["Fit только train: отбор → imputer → scaler → RandomForest"]
+  E["Оценка validation/test"]
+  A["Host artifacts/: model.joblib, features.json, splits.csv"]
+  R["Reload модели, проверка вероятностей test"]
+  J["Host artifacts/: metrics.json, manifest.json, pipeline.log"]
+  DB[("Compose db: PostgreSQL / model_metrics")]
+  BI["Compose bi: Metabase — настройка подключения через UI"]
+  USER["Браузер localhost:3000"]
+  CI["GitHub Actions: pytest → Compose config → Docker build"]
+
+  TDG -.->|"историческое происхождение, не запускается здесь"| HW5
+  HW5 -.-> F
+  TDG -.-> T
+  F -->|"проверенная SHA-256 копия"| DVC
+  DVC -.->|"push/pull после настройки; сейчас не подтверждено"| DRIVE
+  CFG --> P
+  F --> V
+  T --> V
+  P --> V
+  V --> S --> M --> E --> A --> R --> J
+  S -->|"holdout только для оценки"| E
+  P -->|"после успешного обучения: транзакционный upsert val/test"| DB
+  DB -->|"SQL после подключения"| BI --> USER
+  CI -.->|"проверяет код и собирает образ, не деплоит"| P
 ```
 
-## Ответственность и источники
+Пунктир к TDG/HW5 обозначает **происхождение** готовых входов: генератор и вычисление сырых CDR не реализованы заново в данном репозитории. Пунктир к Drive обозначает ещё не подтверждённую внешнюю синхронизацию, а не работающий канал. Snapshot DVC повторяет Git-вход ради автономного clone; default CLI продолжает читать исходное имя. Подробнее — [DVC](<docs/dvc.md>), [данные](<data/README.md>), [признаки HW5](<provenance/features_report.md>).
 
-| Слой | Реальная ответственность | Источник |
+## Что исполняется и что сохраняется
+
+| Компонент | Ответственность и граница | Источник |
 |---|---|---|
-| Управление | Валидация JSON, разрешение путей относительно конфига, запрет совпадений/alias входов и выходов до открытия лога | [pipeline.py](pipeline.py) |
-| Данные | Parquet/CSV, уникальные непустые ключи, числовой whitelist, полное покрытие признаков метками, сохранение порядка строк | [pipeline.py](pipeline.py) |
-| Разбиение | Два стратифицированных split, сырые X без обучения преобразований, таблица ключей | [pipeline.py](pipeline.py) |
-| Обучение | Стандартные сериализуемые transformers; fit только на train | [pipeline.py](pipeline.py) |
-| Оценка | val/test, ROC-AUC и threshold-метрики; однопоточная агрегация вероятностей для детерминизма | [pipeline.py](pipeline.py) |
-| Хранение | log/stderr, per-file atomic writes, reload и manifest | [pipeline.py](pipeline.py) |
-| Упаковка | Python 3.11, pinned зависимости, `/app`, bundled data, CLI CMD | [Dockerfile](<Dockerfile>), [requirements.txt](<requirements.txt>) |
+| ML CLI | Валидация JSON/путей, join, split, fit train, оценка, запись и reload | [pipeline.py](<pipeline.py#L765-L832>) |
+| Preprocessing | Whitelist → float64 → inf/NaN → constant impute → scaler → RF | [модель](<pipeline.py#L530-L572>) |
+| Compose wrapper | Вызов существующего CLI и публикация метрик только после его успеха | [compose_pipeline.py](<compose_pipeline.py>) |
+| PostgreSQL | Таблица `model_metrics`, две строки val/test; upsert в одной транзакции | [SQL-публикация](<compose_pipeline.py#L15-L51>) |
+| Metabase | H2 для собственных настроек в volume; PostgreSQL как источник результатов | [Compose](<docker-compose.yml>), [настройка BI](<docs/bi.md>) |
+| DVC | Hash-pointer snapshot, локальный content-addressed cache; credentials исключены из Git | [pointer](<data/features.parquet.dvc>), [восстановление](<scripts/prepare_dvc_snapshot.py>) |
+| CI | Каждый push/PR: проверка данных, pytest, Compose config, сборка образа | [GitHub Actions](<.github/workflows/ci.yml>) |
 
-HTML — обзор функциональных этапов: стрелки не обозначают отдельные процессы или транзакционную границу; `run_pipeline` вызывает этапы и является владельцем записи/reload. Детализация фактического порядка сохранения находится в Mermaid и [run_pipeline](pipeline.py).
+## Порядок запуска и отказы
 
-## Границы хранения и исполнения
+```mermaid
+sequenceDiagram
+  participant C as Docker Compose
+  participant D as PostgreSQL db
+  participant P as pipeline
+  participant F as Host artifacts
+  participant B as Metabase bi
+  C->>D: start + pg_isready healthcheck
+  D-->>C: healthy
+  C->>P: train batch
+  P->>F: модель, splits, reload, метрики, manifest
+  P->>D: BEGIN / CREATE TABLE + UPSERT val/test
+  alt обучение и SQL успешны
+    D-->>P: COMMIT
+    P-->>C: exit 0
+    C->>B: start (service_completed_successfully)
+  else обучение или SQL неуспешны
+    D-->>P: rollback SQL при ошибке публикации
+    P-->>C: exit 1, BI не стартует впервые
+  end
+```
 
-- Входы неизменяемы в ходе запуска: [признаки](<data/churn_features.parquet>) и [эталон](<data/churn_truth.csv>). Из эталона передаётся только `churned`; идентификатор нужен для join/splits, не модели. 1 422 строки эталона без признаков не обучают модель.
-- Локально результаты пишутся в `artifacts/` относительно каталога конфига. Имена описаны в [README](<README.md#артефакты>) и [config.json](config.json).
-- В Docker входы и код находятся в `/app`, а результаты `/app/artifacts` вынесены bind mount в host-каталог. Подробная команда — [README](<README.md#docker>). Контейнер не требует внешней БД, сети при обучении или GPU; сеть нужна при первичной сборке для получения dependencies.
-- `model.joblib` хранит весь preprocessing и модель. JSON/CSV доступны независимо; загружать joblib можно только из доверенного источника.
-- Замена атомарна для каждого файла, но не для всего набора; rollback, concurrent writers и кеш отсутствуют. Каждый повторный запуск заново обучает и перезаписывает стабильные имена, log открывается с `mode=w`.
+- Входы и конфигурация не изменяются обучением; идентификатор используется для join/splits, не как признак.
+- Артефакты заменяются **пофайлово**, весь каталог не транзакционен. Сбой может оставить смешанный набор, повторите batch. Конкурентные писатели не поддерживаются.
+- SQL-публикация транзакционна только внутри БД. Если БД недоступна после обучения, модель уже на host, wrapper возвращает 1; нужна повторная попытка. История запусков в таблице не хранится — только последние опубликованные val/test.
+- BI ждёт успешного первого batch. При последующем отказе обучения уже работающий BI может показывать предыдущие метрики; смотрите exit code и лог, а не только наличие таблицы.
+- Named volumes сохраняются после `docker compose down`; `down -v` уничтожает БД и настройки BI. Удалённое резервирование не настроено. Учебный H2 Metabase не предназначен для production.
+- PostgreSQL и BI опубликованы только на loopback host; внутри сети БД имеет hostname `db`. Пароль задаётся локально и не коммитится.
 
-## Граница научной интерпретации
+## Граница качества модели
 
-Схема сохраняет ретроспективную задачу исходного notebook 6.1 + HW5, а не создаёт будущий `churn_30d`. Окно признаков может содержать последствия ухода. Train-only fit защищает от межвыборочного обучения преобразований, **не** устраняет temporal hindsight. Для честного будущего прогноза нужны иная целевая временная область, исторические срезы и out-of-time оценка — [протокол](<docs/evaluation_protocol.md>).
+Случайное стратифицированное разбиение сохраняет исходную ретроспективную постановку, но не проверяет будущий `churn_30d`. Для следующего шага нужны исторические срезы до даты решения, будущая метка и out-of-time test — [протокол оценки](<docs/evaluation_protocol.md>). DVC, Docker и CI обеспечивают инженерную воспроизводимость, а не научную валидность прогноза.
