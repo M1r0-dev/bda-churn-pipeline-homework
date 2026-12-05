@@ -1,0 +1,52 @@
+{
+  "verified_on": "2026-12-05",
+  "scope": "Automatic local Metabase OSS provisioning and actual dashboard rendering",
+  "metabase_image": "metabase/metabase:v0.65.8",
+  "postgres_image": "postgres:16.11",
+  "automatic_setup": {
+    "admin_created_by_rest": true,
+    "database_connected_by_rest": true,
+    "questions_and_dashboard_created_by_rest": true,
+    "manual_ui_configuration": false,
+    "initial_setup_resumed_without_account_reset_after_native_query_normalization_fix": true
+  },
+  "managed_objects_on_verified_instance": {
+    "database_id": 2,
+    "card_ids": [40, 41],
+    "dashboard_id": 2,
+    "dashcard_ids": [37, 38],
+    "database_count": 1,
+    "question_count": 2,
+    "dashboard_count": 1
+  },
+  "queries": {
+    "status_per_question": "completed",
+    "rows_per_question": 2,
+    "splits": ["val", "test"],
+    "metric_values_match_training_artifacts": true,
+    "comparison_absolute_tolerance": 1e-12
+  },
+  "idempotence": {
+    "second_provision_kept_object_ids_and_counts": true,
+    "admin_password_not_rotated": true,
+    "existing_layout_preserved": true
+  },
+  "ui": {
+    "url_on_verified_instance": "http://localhost:3000/dashboard/2",
+    "authenticated_headless_chrome": true,
+    "waited_for_data_and_network_idle": true,
+    "screenshot": "docs/bi-dashboard.png",
+    "screenshot_visually_inspected": true,
+    "table_metric_decimal_places": 6,
+    "bar_chart_single_axis_range": [0, 1]
+  },
+  "tests": {"command": ".venv/bin/python -m pytest -q", "passed": 110, "exit_code": 0},
+  "limits": [
+    "Local development deployment; H2 application storage, no production security or backup claim",
+    "Existing manually configured Metabase requires its existing administrator credentials",
+    "Bootstrap refuses foreign-name conflicts, archived assets and destructive partial-layout replacement",
+    "Concurrent bootstrap processes are unsupported",
+    "This is retrospective churn classification, not validated future churn forecasting",
+    "IDs and URL are observations of this instance, not fixed deployment defaults"
+  ]
+}

@@ -13,7 +13,7 @@
 | Пункт | Реализация |
 |---|---|
 | DVC | Инициализирован; snapshot признаков и hash-pointer. **Google Drive подключён: push и pull в новый clone с пустым cache проверены, SHA-256 совпал** — [инструкция](<docs/dvc.md>). |
-| Docker Compose | `pipeline` + PostgreSQL `db` + Metabase `bi`, ожидание готовности БД, постоянные volumes — [конфигурация](<docker-compose.yml>). |
+| Docker Compose и BI | `pipeline` + PostgreSQL `db` + Metabase `bi`; одноразовый `bi-init` автоматически создаёт администратора, подключение и готовый дашборд — [конфигурация](<docker-compose.yml>), [скриншот](<docs/bi-dashboard.png>). |
 | CI | pytest, проверка snapshot/Compose и сборка Docker на каждый push и PR — [workflow](<.github/workflows/ci.yml>). Это CI, не автоматический production deploy и не push в registry. |
 | README и схема | Этот документ, [Mermaid и описание потоков](<architecture.md>), [HTML](<architecture.html>). |
 | Защита | [6 слайдов PPTX](<docs/defense.pptx>), [PDF](<docs/defense.pdf>), [заметки и регенерация](<docs/presentation.md>). **Макет неофициальный: официальный шаблон РТК ИТ не предоставлен.** |
@@ -50,18 +50,18 @@ python pipeline.py --config config.json
 
 ## Docker Compose: pipeline + db + bi
 
-Нужны Docker Engine и Compose v2+, сеть для первой сборки/загрузки образов. Создайте локальный пароль, **не коммитьте его**:
+Нужны Docker Engine и Compose v2+, Unix/Python 3 для генерации локальных реквизитов и сеть для первой сборки. Пароли генерируются автоматически, не попадают в Git и не меняются при повторном запуске:
 
 ```bash
-# Однократно, если .env ещё нет; существующий файл не заменяется.
-(umask 077; set -o noclobber; printf 'POSTGRES_PASSWORD=%s\nLOCAL_UID=%s\nLOCAL_GID=%s\n' \
-  "$(openssl rand -hex 24)" "$(id -u)" "$(id -g)" > .env)
+python3 scripts/init_env.py
 docker compose config --quiet
 mkdir -p artifacts
-docker compose up --build
+docker compose up --build -d
+docker compose wait bi-init
+docker compose logs bi-init
 ```
 
-`pipeline` — одноразовый batch: после обучения и публикации двух строк метрик завершается с кодом 0. `db` и `bi` остаются запущенными; это нормально. В другом терминале:
+`pipeline` — одноразовое обучение и публикация метрик; `bi-init` — одноразовая настройка BI. Оба завершаются с кодом 0. `db` и `bi` остаются запущенными; это нормально. Проверка:
 
 ```bash
 docker compose ps -a
@@ -69,13 +69,14 @@ docker compose logs pipeline
 docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "TABLE model_metrics;"'
 ```
 
-Откройте **http://localhost:3000**, создайте локального администратора Metabase и подключите PostgreSQL: host **db**, port **5432**, database/user — из Compose, password — из локального `.env`. Host `localhost` внутри BI-контейнера неверен. Инструкция с SQL и настройкой доступа — [BI](<docs/bi.md>). Для учебного подключения используется пользователь БД из Compose; для общей среды создайте отдельную read-only роль.
+Откройте **http://localhost:3000** и войдите: логин по умолчанию **admin@churn.local**, пароль — локальный `METABASE_ADMIN_PASSWORD` (просмотреть у себя: `nano .env`). Администратор, подключение PostgreSQL и дашборд **«Отток: качество модели»** уже создаются автоматически; точная ссылка выводится в логе `bi-init`. В дашборде — таблица val/test с шестью знаками и сравнение четырёх метрик на одной шкале 0–1. [Инструкция BI и ограничения](<docs/bi.md>), [реальная проверка API/UI](<docs/bi-verification.json>). Для production нужна отдельная read-only DB-роль.
 
 Повторное обучение и остановка (после изменения конфига или данных обязательно пересоберите образ):
 
 ```bash
 docker compose build pipeline
 docker compose run --rm pipeline
+docker compose run --rm --no-deps bi-init
 docker compose down
 ```
 

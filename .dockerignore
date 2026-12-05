@@ -3,6 +3,7 @@
 !requirements.txt
 !pipeline.py
 !compose_pipeline.py
+!setup_bi.py
 !config.json
 !data/
 !data/**

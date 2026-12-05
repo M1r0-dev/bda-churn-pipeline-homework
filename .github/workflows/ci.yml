@@ -39,6 +39,7 @@ jobs:
       - name: Validate Compose
         env:
           POSTGRES_PASSWORD: ci-config-validation-only
+          METABASE_ADMIN_PASSWORD: ci-config-validation-only
         run: docker compose config --quiet
       - name: Build pipeline image
         run: docker build --tag churn-pipeline:ci .

@@ -34,6 +34,7 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("COPY --chmod=644 pipeline.py config.json ./", lines)
         self.assertIn("COPY data/ ./data/", lines)
         self.assertIn("COPY --chmod=644 compose_pipeline.py ./", lines)
+        self.assertIn("COPY --chmod=644 setup_bi.py ./", lines)
         command = next(line[4:] for line in lines if line.startswith("CMD "))
         self.assertEqual(json.loads(command), ["python", "pipeline.py", "--config", "config.json"])
         self.assertTrue(any("--only-binary=:all:" in line for line in lines))
@@ -51,6 +52,8 @@ class DistributionTests(unittest.TestCase):
             "MB_DB_FILE: /metabase-data/metabase.db",
             "POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?",
             'command: ["python", "compose_pipeline.py", "--config", "config.json"]',
+            "bi-init:", 'command: ["python", "setup_bi.py"]', "condition: service_started",
+            "METABASE_ADMIN_PASSWORD: ${METABASE_ADMIN_PASSWORD:?", "METABASE_URL: http://bi:3000",
         ):
             self.assertIn(fragment, text)
         self.assertNotIn("POSTGRES_PASSWORD: churn", text)
@@ -61,7 +64,7 @@ class DistributionTests(unittest.TestCase):
         ignored = set(path.read_text().splitlines())
         self.assertEqual(ignored, {
             "*", "!Dockerfile", "!requirements.txt", "!pipeline.py",
-            "!config.json", "!compose_pipeline.py", "!data/", "!data/**",
+            "!config.json", "!compose_pipeline.py", "!setup_bi.py", "!data/", "!data/**",
         })
 
 
