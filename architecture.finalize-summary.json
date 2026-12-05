@@ -7,13 +7,13 @@
   "quality": "showcase",
   "specification": {
     "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/candidate.json",
-    "sha256": "8552307aa114bb0c3eca91b88d58eafa3d68be8362f7e6b6723b41e45755e09f",
-    "bytes": 3816
+    "sha256": "8d4eb87adcc6b5f7c75b429b649a29bc2d2ab4519d13aba8f0ebbc7cf3c3f30b",
+    "bytes": 3803
   },
   "artifact": {
     "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
-    "sha256": "8cbcd6fdcb741974bb225d19ec2f8377197a3098b022c6b9d61e3d4d99d158e2",
-    "bytes": 843613
+    "sha256": "7cd77e213cc4a73d70f74fd49df48336570f7c2caea7f5d6dcc6f8e6a1e7eef5",
+    "bytes": 843566
   },
   "gates": {
     "validate": "pass",
@@ -53,9 +53,9 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.finalize.json",
-    "summaryReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.finalize-summary.json",
-    "browserCheckReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.browser-check.json"
+    "receipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-3/architecture.finalize.json",
+    "summaryReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-3/architecture.finalize-summary.json",
+    "browserCheckReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-3/architecture.browser-check.json"
   },
   "update": {
     "status": "update_available",
@@ -71,7 +71,7 @@
     "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
   },
   "visualReview": "not-requested",
-  "durationMs": 4293,
+  "durationMs": 4437,
   "browserCheck": {
     "requested": true,
     "ran": true

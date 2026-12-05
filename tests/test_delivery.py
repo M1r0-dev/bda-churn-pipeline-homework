@@ -57,6 +57,10 @@ def test_dvc_pointer_matches_bundled_training_features():
     assert output["path"] == "features.parquet"
     assert output["md5"] == hashlib.md5(payload, usedforsecurity=False).hexdigest()
     assert output["size"] == len(payload)
+    verified = json.loads((ROOT / "docs/dvc-verification.json").read_text())["snapshot"]
+    assert verified["bytes"] == output["size"]
+    assert verified["md5"] == output["md5"]
+    assert verified["sha256"] == hashlib.sha256(payload).hexdigest()
 
 
 @pytest.mark.parametrize("output", ["metrics", "log"])

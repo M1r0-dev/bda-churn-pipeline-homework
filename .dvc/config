@@ -1,2 +1,5 @@
 [core]
     analytics = false
+    remote = gdrive
+['remote "gdrive"']
+    url = gdrive://1kIsRJBfAOQJRDsoWtbTuxEyE7gnL1DRB

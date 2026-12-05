@@ -1,62 +1,67 @@
 # Версионирование данных DVC + Google Drive
 
-## Что уже сделано
+## Подтверждённое состояние
 
-DVC инициализирован; [указатель snapshot](<../data/features.parquet.dvc>) хранит MD5 и размер `data/features.parquet`. Это байт-идентичная копия [входа обучения](<../data/churn_features.parquet>) (SHA-256 `769b2b7627315f62fd85cfc0f05bcc40f4543b7adab8dd5ba01248a392b1b222`). Snapshot и локальный DVC cache не коммитятся. Исходный вход пока остаётся в Git для совместимости CLI и автономного CI; это осознанная переходная схема, **не полная миграция хранения данных из Git**. Тест проверяет соответствие DVC-указателя фактическим входным байтам.
+DVC инициализирован; [указатель snapshot](<../data/features.parquet.dvc>) хранит MD5 и размер `data/features.parquet`. Это байт-идентичная копия [входа обучения](<../data/churn_features.parquet>): 6 893 349 байт, SHA-256 `769b2b7627315f62fd85cfc0f05bcc40f4543b7adab8dd5ba01248a392b1b222`.
 
-Без доступа к Drive можно восстановить snapshot и наполнить локальный DVC cache:
+Default remote `gdrive` настроен на папку владельца:
+
+```text
+gdrive://1kIsRJBfAOQJRDsoWtbTuxEyE7gnL1DRB
+```
+
+**2026-12-05 реально выполнены:** OAuth через собственный Desktop client владельца, `dvc push` → `1 file pushed`, cloud status → `Cache and remote 'gdrive' are in sync`. В отдельном clone с отсутствующим snapshot и пустым изолированным cache выполнен `dvc pull` → `1 file fetched and 1 file added`; размер и SHA-256 совпали с паспортом исходника. Подробности — [отчёт проверки Drive](<dvc-verification.json>).
+
+Snapshot и локальный DVC cache не коммитятся. Исходный вход пока остаётся в Git для совместимости CLI и автономного CI; это осознанная переходная схема, **не полная миграция хранения данных из Git**. Тест проверяет соответствие DVC-указателя фактическим входным байтам.
+
+## Восстановление опубликованной версии
+
+В активном окружении проекта:
 
 ```bash
 python -m pip install -r requirements-dvc.txt
-python scripts/prepare_dvc_snapshot.py
-dvc add data/features.parquet
-dvc status
-```
-
-Скрипт сверяет исходник с [SHA-256 паспортом](<../data/source_manifest.json>), не заменяет отличающийся snapshot. При изменении данных сначала осознанно обновите исходный вход и его паспорт, затем snapshot и DVC-указатель; старые версии сохраняются Git/DVC. При восстановлении старого Git-коммита используйте соответствующий DVC pointer и `dvc pull`, а не подменяйте его текущими данными.
-
-## Подключить реальную папку Google Drive
-
-**Папка и авторизация не предоставлены. Remote не выдуман, `dvc push`/`dvc pull` с Google Drive не проверены. Этот пункт сдачи пока требует действия владельца.**
-
-Создайте папку Drive, скопируйте её ID из `https://drive.google.com/drive/folders/ID`, дайте своему Google-аккаунту доступ на запись. В активном окружении проекта:
-
-```bash
-read -r -p 'Google Drive folder ID: ' GDRIVE_FOLDER_ID
-test -n "$GDRIVE_FOLDER_ID"
-dvc remote add --default gdrive "gdrive://${GDRIVE_FOLDER_ID:?}"
-dvc push -r gdrive
-# Пройдите Google OAuth в браузере по инструкции DVC.
-dvc status --cloud -r gdrive
-git add .dvc/config data/features.parquet.dvc data/.gitignore
-git commit -m "chore(dvc): configure Google Drive remote"
-git push
-```
-
-ID папки не является паролем; URL remote можно хранить в Git. OAuth tokens, service-account JSON и client secret — **только вне репозитория или через `dvc remote modify --local`**. Локальный [.dvc/config.local](<../.dvc/.gitignore>) игнорируется Git. Не присылайте ключи в чат. Если remote уже существует, измените его URL командой `dvc remote modify gdrive url "gdrive://${GDRIVE_FOLDER_ID:?}"` вместо повторного `remote add`.
-
-Если Google блокирует стандартное DVC OAuth-приложение, используйте собственный Google Cloud OAuth Desktop client, включив Drive API:
-
-```bash
-dvc remote modify --local gdrive gdrive_client_id 'YOUR_CLIENT_ID'
-dvc remote modify --local gdrive gdrive_client_secret 'YOUR_CLIENT_SECRET'
-dvc push -r gdrive
-```
-
-Для скачивания опубликованной версии:
-
-```bash
 git pull
 dvc pull -r gdrive
 dvc status
 ```
 
-Для проверки именно удалённого восстановления выполните `dvc pull` в новом clone с пустым cache, затем сравните SHA-256 snapshot с паспортом. Локальный clean status сам по себе не доказывает наличие данных в Drive.
+Google-аккаунту нужен доступ к папке. Знание URL remote не даёт прав на данные. Делать папку публичной не требуется; для совместной работы владелец выдаёт доступ конкретным пользователям.
+
+Для проверки именно облачного восстановления используйте новый clone с пустым cache, **не запускайте в нём bootstrap-скрипт или `dvc add` перед pull**. После pull сравните SHA-256 snapshot с [паспортом](<../data/source_manifest.json>). Локальный clean status сам по себе не доказывает облачную копию.
+
+## Авторизация: собственный OAuth Desktop client
+
+Стандартное DVC OAuth-приложение было заблокировано Google. Для успешного входа владелец создал Google Cloud OAuth Desktop client с включённым Drive API и подтвердил доступ через браузер. JSON клиента находится вне репозитория; приватные параметры DVC хранятся в игнорируемом Git локальном конфиге с правами 600, кеш авторизации — вне Git. Проверено, что реальные значения OAuth-клиента не попали в отслеживаемые файлы.
+
+Для другого компьютера/пользователя:
+
+1. В своём Google Cloud проекте включите Google Drive API.
+2. Настройте Google Auth Platform; для External/Testing добавьте свой аккаунт в Test users.
+3. Создайте OAuth Client ID типа **Desktop app**, скачайте JSON вне репозитория.
+4. Настройте `gdrive_client_id` и `gdrive_client_secret` через **`dvc remote modify --local`**. Не коммитьте эти значения и не публикуйте содержимое JSON. Локальный конфиг исключён правилами [.dvc/.gitignore](<../.dvc/.gitignore>).
+5. Выполните `dvc pull -r gdrive` или `dvc push -r gdrive` и подтвердите вход через браузер. Проверьте запрошенные разрешения: используемый клиент DVC запрашивает доступ ко всему Drive, а не только к папке проекта.
+
+URL папки можно хранить в Git, авторизацию — нельзя. Не присылайте пароль, коды авторизации и приватные данные в чат. При замене папки используйте `dvc remote modify gdrive url "gdrive://ID"`, а не повторный `remote add`.
+
+## Автономный bootstrap без Drive
+
+Для обычного обучения Google-авторизация не нужна: CLI читает bundled Git-вход. Без доступа к Drive можно также восстановить snapshot и наполнить локальный cache:
+
+```bash
+python scripts/prepare_dvc_snapshot.py
+dvc add data/features.parquet
+dvc status
+```
+
+Скрипт сверяет исходник с SHA-256 паспортом и не заменяет отличающийся snapshot. При изменении данных осознанно обновите исходный вход, его паспорт, snapshot и DVC-указатель, затем выполните `dvc push` и закоммитьте метаданные. При восстановлении старого Git-коммита используйте соответствующий pointer и `dvc pull`, а не текущие входы.
 
 ## Зависимости и CI
 
-[DVC-зависимости](<../requirements-dvc.txt>) отделены от [ML runtime](<../requirements.txt>); они не увеличивают production-образ. `pathspec==0.12.1` закреплён из-за несовместимости DVC 3.63 с удалённым private API в pathspec 1.x; реальный `dvc init/add/status` проверен на этой версии.
+[DVC-зависимости](<../requirements-dvc.txt>) отделены от [ML runtime](<../requirements.txt>); production-образ не содержит DVC. Закреплены совместимые версии:
 
-[CI](<../.github/workflows/ci.yml>) восстанавливает snapshot из bundled Git-источника, проверяет DVC pointer и запускает pytest/сборку. CI намеренно не требует Google-ключей и **не проверяет удалённую синхронизацию Drive**.
+- `pathspec==0.12.1`: DVC 3.63 использует private API, удалённый в pathspec 1.x.
+- `pyOpenSSL==24.2.1`, `cryptography==43.0.3`: PyDrive2 ограничивает pyOpenSSL сверху; автоматически выбранный pyOpenSSL 22 с cryptography 51 падал при импорте (`GEN_EMAIL`).
 
-Источник синтаксиса и OAuth-ограничений: [официальная документация DVC Google Drive](https://dvc.org/doc/user-guide/data-management/remote-storage/google-drive), [её исходник](https://github.com/iterative/dvc.org/blob/main/content/docs/user-guide/data-management/remote-storage/google-drive.md).
+[CI](<../.github/workflows/ci.yml>) проверяет pip dependencies, импорты OpenSSL/GDrive, offline snapshot, pytest и сборку. Google credentials в CI намеренно не передаются; облачный round-trip проверен отдельно владельцем, а не каждым push. Проверка одного round-trip не гарантирует бессрочную доступность OAuth или резервного хранилища.
+
+Справка: [DVC Google Drive](https://dvc.org/doc/user-guide/data-management/remote-storage/google-drive), [создание OAuth-клиента Google](https://developers.google.com/workspace/guides/create-credentials#oauth-client-id).
