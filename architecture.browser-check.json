@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "64521cd1-8988-41c3-b7c4-fcca878ed71d",
+  "deliveryReceiptId": "d28c7d7d-c5a2-424c-bc4f-58b7a318c01b",
   "artifact": {
     "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
-    "sha256": "7cd77e213cc4a73d70f74fd49df48336570f7c2caea7f5d6dcc6f8e6a1e7eef5",
-    "bytes": 843566
+    "sha256": "0ef93996f652f9dde51b6890ba4c4cdc410667cec521d3a0d4addaf3a02541c9",
+    "bytes": 845934
   },
   "state": {
     "detail": "read",
@@ -41,20 +41,20 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 989,
-        "diagramWidth": 959,
+        "readerWidth": 978,
+        "diagramWidth": 948,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
           "diagramChromePx": 78,
           "svgPx": 746,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
-        "minimumProjectedNodeTextPx": 7.038532110091743,
-        "minimumProjectedNonEdgeTextPx": 7.918348623853211,
-        "minimumProjectedEdgeTextPx": 7.038532110091743,
+        "minimumProjectedNodeTextPx": 6.957798165137615,
+        "minimumProjectedNonEdgeTextPx": 7.827522935779817,
+        "minimumProjectedEdgeTextPx": 6.957798165137615,
         "minimumProjectedNodeText": "чтение",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -93,20 +93,20 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1033,
-        "diagramWidth": 1003,
+        "readerWidth": 1021,
+        "diagramWidth": 991,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 780,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
-        "minimumProjectedNodeTextPx": 7.361467889908257,
-        "minimumProjectedNonEdgeTextPx": 8.281651376146788,
-        "minimumProjectedEdgeTextPx": 7.361467889908257,
+        "minimumProjectedNodeTextPx": 7.273394495412844,
+        "minimumProjectedNonEdgeTextPx": 8.182568807339448,
+        "minimumProjectedEdgeTextPx": 7.273394495412844,
         "minimumProjectedNodeText": "чтение",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -145,15 +145,15 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1135,
-        "diagramWidth": 1105,
+        "readerWidth": 1123,
+        "diagramWidth": 1093,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 860,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
         "minimumProjectedNodeTextPx": 8,
@@ -197,15 +197,15 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1441,
-        "diagramWidth": 1391,
+        "readerWidth": 1425,
+        "diagramWidth": 1375,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
           "diagramChromePx": 94,
           "svgPx": 1082,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
         "minimumProjectedNodeTextPx": 8,
@@ -302,20 +302,20 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 989,
-        "diagramWidth": 959,
+        "readerWidth": 978,
+        "diagramWidth": 948,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
           "diagramChromePx": 78,
           "svgPx": 746,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
-        "minimumProjectedNodeTextPx": 7.038532110091743,
-        "minimumProjectedNonEdgeTextPx": 7.918348623853211,
-        "minimumProjectedEdgeTextPx": 7.038532110091743,
+        "minimumProjectedNodeTextPx": 6.957798165137615,
+        "minimumProjectedNonEdgeTextPx": 7.827522935779817,
+        "minimumProjectedEdgeTextPx": 6.957798165137615,
         "minimumProjectedNodeText": "чтение",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -354,20 +354,20 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1033,
-        "diagramWidth": 1003,
+        "readerWidth": 1021,
+        "diagramWidth": 991,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 780,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
-        "minimumProjectedNodeTextPx": 7.361467889908257,
-        "minimumProjectedNonEdgeTextPx": 8.281651376146788,
-        "minimumProjectedEdgeTextPx": 7.361467889908257,
+        "minimumProjectedNodeTextPx": 7.273394495412844,
+        "minimumProjectedNonEdgeTextPx": 8.182568807339448,
+        "minimumProjectedEdgeTextPx": 7.273394495412844,
         "minimumProjectedNodeText": "чтение",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -406,15 +406,15 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1135,
-        "diagramWidth": 1105,
+        "readerWidth": 1123,
+        "diagramWidth": 1093,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 860,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
         "minimumProjectedNodeTextPx": 8,
@@ -458,15 +458,15 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1441,
-        "diagramWidth": 1391,
+        "readerWidth": 1425,
+        "diagramWidth": 1375,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
           "diagramChromePx": 94,
           "svgPx": 1082,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
         "minimumProjectedNodeTextPx": 8,
@@ -515,20 +515,20 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 989,
-        "diagramWidth": 959,
+        "readerWidth": 978,
+        "diagramWidth": 948,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 52,
           "diagramChromePx": 78,
           "svgPx": 746,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
-        "minimumProjectedNodeTextPx": 7.038532110091743,
-        "minimumProjectedNonEdgeTextPx": 7.918348623853211,
-        "minimumProjectedEdgeTextPx": 7.038532110091743,
+        "minimumProjectedNodeTextPx": 6.957798165137615,
+        "minimumProjectedNonEdgeTextPx": 7.827522935779817,
+        "minimumProjectedEdgeTextPx": 6.957798165137615,
         "minimumProjectedNodeText": "чтение",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -567,20 +567,20 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1033,
-        "diagramWidth": 1003,
+        "readerWidth": 1021,
+        "diagramWidth": 991,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 780,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
-        "minimumProjectedNodeTextPx": 7.361467889908257,
-        "minimumProjectedNonEdgeTextPx": 8.281651376146788,
-        "minimumProjectedEdgeTextPx": 7.361467889908257,
+        "minimumProjectedNodeTextPx": 7.273394495412844,
+        "minimumProjectedNonEdgeTextPx": 8.182568807339448,
+        "minimumProjectedEdgeTextPx": 7.273394495412844,
         "minimumProjectedNodeText": "чтение",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -619,15 +619,15 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1135,
-        "diagramWidth": 1105,
+        "readerWidth": 1123,
+        "diagramWidth": 1093,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 60,
           "diagramChromePx": 84,
           "svgPx": 860,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
         "minimumProjectedNodeTextPx": 8,
@@ -671,15 +671,15 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1441,
-        "diagramWidth": 1391,
+        "readerWidth": 1425,
+        "diagramWidth": 1375,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 68,
           "diagramChromePx": 94,
           "svgPx": 1082,
           "cardsPx": 0,
-          "viewBoxHeight": 848
+          "viewBoxHeight": 858
         },
         "viewBoxWidth": 1090,
         "minimumProjectedNodeTextPx": 8,
@@ -715,7 +715,7 @@
     "contactSheet": null
   },
   "sidecars": {
-    "directory": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-3",
+    "directory": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-bi-20261205-205912/review-1",
     "receipt": "architecture.browser-check.json",
     "files": []
   }

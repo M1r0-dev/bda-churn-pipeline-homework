@@ -5,16 +5,16 @@
   "status": "pass",
   "type": "architecture",
   "quality": "showcase",
-  "startedAt": "2026-12-05T14:23:57.508Z",
+  "startedAt": "2026-12-05T18:02:29.407Z",
   "specification": {
-    "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/candidate.json",
-    "sha256": "8d4eb87adcc6b5f7c75b429b649a29bc2d2ab4519d13aba8f0ebbc7cf3c3f30b",
-    "bytes": 3803
+    "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-bi-20261205-205912/candidate.json",
+    "sha256": "18410608cee4bd0096bfe0a31d5c83f134c72e3625bcb04c00106aa3e3472f82",
+    "bytes": 4170
   },
   "artifact": {
     "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
-    "sha256": "7cd77e213cc4a73d70f74fd49df48336570f7c2caea7f5d6dcc6f8e6a1e7eef5",
-    "bytes": 843566
+    "sha256": "0ef93996f652f9dde51b6890ba4c4cdc410667cec521d3a0d4addaf3a02541c9",
+    "bytes": 845934
   },
   "stages": {
     "validate": {
@@ -27,7 +27,7 @@
         "/home/m1r0/.dsh/skills/archify/bin/archify.mjs",
         "deliver",
         "architecture",
-        "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/candidate.json",
+        "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-bi-20261205-205912/candidate.json",
         "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
         "--quality",
         "showcase",
@@ -40,8 +40,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "8d4eb87adcc6b5f7c75b429b649a29bc2d2ab4519d13aba8f0ebbc7cf3c3f30b",
-          "bytes": 3803
+          "sha256": "18410608cee4bd0096bfe0a31d5c83f134c72e3625bcb04c00106aa3e3472f82",
+          "bytes": 4170
         },
         "validation": {
           "checksPassed": 9,
@@ -56,13 +56,13 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 633,
+      "durationMs": 604,
       "command": [
         "/home/m1r0/.local/share/pnpm/store/v11/links/@/node/24.22.2/58c0eac3d4b863451b7c9ae31c21307a451fa5de67be87756e221eb0cf802b4c/node_modules/node/bin/node",
         "/home/m1r0/.dsh/skills/archify/bin/archify.mjs",
         "deliver",
         "architecture",
-        "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/candidate.json",
+        "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-bi-20261205-205912/candidate.json",
         "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
         "--quality",
         "showcase",
@@ -72,19 +72,19 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "64521cd1-8988-41c3-b7c4-fcca878ed71d",
+        "receiptId": "d28c7d7d-c5a2-424c-bc4f-58b7a318c01b",
         "ok": true,
         "command": "deliver",
         "type": "architecture",
-        "input": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/candidate.json",
+        "input": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-bi-20261205-205912/candidate.json",
         "output": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
         "specification": {
-          "sha256": "8d4eb87adcc6b5f7c75b429b649a29bc2d2ab4519d13aba8f0ebbc7cf3c3f30b",
-          "bytes": 3803
+          "sha256": "18410608cee4bd0096bfe0a31d5c83f134c72e3625bcb04c00106aa3e3472f82",
+          "bytes": 4170
         },
         "artifact": {
-          "sha256": "7cd77e213cc4a73d70f74fd49df48336570f7c2caea7f5d6dcc6f8e6a1e7eef5",
-          "bytes": 843566
+          "sha256": "0ef93996f652f9dde51b6890ba4c4cdc410667cec521d3a0d4addaf3a02541c9",
+          "bytes": 845934
         },
         "validation": {
           "checksPassed": 9,
@@ -97,8 +97,8 @@
         "evidence": {
           "verified": true,
           "repository": "git@github.com:M1r0-dev/bda-churn-pipeline-homework",
-          "revision": "6a60952f63be5a2ae819cdda046c15ebee29a218",
-          "references": 16,
+          "revision": "5d28bd88f9578ad1f6e38199a6033332fb161523",
+          "references": 19,
           "linkMode": "local-only"
         },
         "diagnostics": [
@@ -144,7 +144,7 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 275,
+      "durationMs": 228,
       "command": [
         "/home/m1r0/.local/share/pnpm/store/v11/links/@/node/24.22.2/58c0eac3d4b863451b7c9ae31c21307a451fa5de67be87756e221eb0cf802b4c/node_modules/node/bin/node",
         "/home/m1r0/.dsh/skills/archify/bin/archify.mjs",
@@ -156,8 +156,8 @@
         "ok": true,
         "file": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
         "artifact": {
-          "sha256": "7cd77e213cc4a73d70f74fd49df48336570f7c2caea7f5d6dcc6f8e6a1e7eef5",
-          "bytes": 843566
+          "sha256": "0ef93996f652f9dde51b6890ba4c4cdc410667cec521d3a0d4addaf3a02541c9",
+          "bytes": 845934
         },
         "checks": [
           {
@@ -224,7 +224,7 @@
             "containerBorderRuns": 0,
             "labelRouteClearanceIssues": 0,
             "labelCanvasOverflowIssues": 0,
-            "minLabelRouteClearance": 107.9,
+            "minLabelRouteClearance": 96,
             "desktopReadabilityIssues": 0,
             "viewportHeightIssues": 0,
             "minProjectedNodeTextPx": 6.825688073394495,
@@ -255,7 +255,7 @@
             "emptyTopRatio": 0.047,
             "occupiedTop": 40,
             "viewBoxTop": 0,
-            "canvasHeight": 848,
+            "canvasHeight": 858,
             "typicalNodeHeight": 90,
             "reviewSuggested": false
           },
@@ -277,18 +277,18 @@
             },
             "minimumSourceTextPx": 8,
             "minimumProjectedTextPx": 6.825688073394495,
-            "semanticTextCount": 23
+            "semanticTextCount": 26
           },
           "issues": []
         },
         "provenance": "current",
-        "deliveryReceiptId": "64521cd1-8988-41c3-b7c4-fcca878ed71d"
+        "deliveryReceiptId": "d28c7d7d-c5a2-424c-bc4f-58b7a318c01b"
       }
     },
     "browser-check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 3372,
+      "durationMs": 3343,
       "command": [
         "/home/m1r0/.local/share/pnpm/store/v11/links/@/node/24.22.2/58c0eac3d4b863451b7c9ae31c21307a451fa5de67be87756e221eb0cf802b4c/node_modules/node/bin/node",
         "/home/m1r0/.dsh/skills/archify/bin/archify.mjs",
@@ -297,7 +297,7 @@
         "--json",
         "--require-provenance",
         "--out-dir",
-        "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-3"
+        "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-bi-20261205-205912/review-1"
       ],
       "execution": "in-process",
       "receipt": {
@@ -308,11 +308,11 @@
         "status": "pass",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "64521cd1-8988-41c3-b7c4-fcca878ed71d",
+        "deliveryReceiptId": "d28c7d7d-c5a2-424c-bc4f-58b7a318c01b",
         "artifact": {
           "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
-          "sha256": "7cd77e213cc4a73d70f74fd49df48336570f7c2caea7f5d6dcc6f8e6a1e7eef5",
-          "bytes": 843566
+          "sha256": "0ef93996f652f9dde51b6890ba4c4cdc410667cec521d3a0d4addaf3a02541c9",
+          "bytes": 845934
         },
         "state": {
           "detail": "read",
@@ -343,20 +343,20 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 989,
-              "diagramWidth": 959,
+              "readerWidth": 978,
+              "diagramWidth": 948,
               "pageComposition": {
                 "bodyPaddingPx": 12,
                 "headerPx": 52,
                 "diagramChromePx": 78,
                 "svgPx": 746,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
-              "minimumProjectedNodeTextPx": 7.038532110091743,
-              "minimumProjectedNonEdgeTextPx": 7.918348623853211,
-              "minimumProjectedEdgeTextPx": 7.038532110091743,
+              "minimumProjectedNodeTextPx": 6.957798165137615,
+              "minimumProjectedNonEdgeTextPx": 7.827522935779817,
+              "minimumProjectedEdgeTextPx": 6.957798165137615,
               "minimumProjectedNodeText": "чтение",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
@@ -395,20 +395,20 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 1033,
-              "diagramWidth": 1003,
+              "readerWidth": 1021,
+              "diagramWidth": 991,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
                 "svgPx": 780,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
-              "minimumProjectedNodeTextPx": 7.361467889908257,
-              "minimumProjectedNonEdgeTextPx": 8.281651376146788,
-              "minimumProjectedEdgeTextPx": 7.361467889908257,
+              "minimumProjectedNodeTextPx": 7.273394495412844,
+              "minimumProjectedNonEdgeTextPx": 8.182568807339448,
+              "minimumProjectedEdgeTextPx": 7.273394495412844,
               "minimumProjectedNodeText": "чтение",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
@@ -447,15 +447,15 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 1135,
-              "diagramWidth": 1105,
+              "readerWidth": 1123,
+              "diagramWidth": 1093,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
                 "svgPx": 860,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
               "minimumProjectedNodeTextPx": 8,
@@ -499,15 +499,15 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 1441,
-              "diagramWidth": 1391,
+              "readerWidth": 1425,
+              "diagramWidth": 1375,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 68,
                 "diagramChromePx": 94,
                 "svgPx": 1082,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
               "minimumProjectedNodeTextPx": 8,
@@ -604,20 +604,20 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 989,
-              "diagramWidth": 959,
+              "readerWidth": 978,
+              "diagramWidth": 948,
               "pageComposition": {
                 "bodyPaddingPx": 12,
                 "headerPx": 52,
                 "diagramChromePx": 78,
                 "svgPx": 746,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
-              "minimumProjectedNodeTextPx": 7.038532110091743,
-              "minimumProjectedNonEdgeTextPx": 7.918348623853211,
-              "minimumProjectedEdgeTextPx": 7.038532110091743,
+              "minimumProjectedNodeTextPx": 6.957798165137615,
+              "minimumProjectedNonEdgeTextPx": 7.827522935779817,
+              "minimumProjectedEdgeTextPx": 6.957798165137615,
               "minimumProjectedNodeText": "чтение",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
@@ -656,20 +656,20 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 1033,
-              "diagramWidth": 1003,
+              "readerWidth": 1021,
+              "diagramWidth": 991,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
                 "svgPx": 780,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
-              "minimumProjectedNodeTextPx": 7.361467889908257,
-              "minimumProjectedNonEdgeTextPx": 8.281651376146788,
-              "minimumProjectedEdgeTextPx": 7.361467889908257,
+              "minimumProjectedNodeTextPx": 7.273394495412844,
+              "minimumProjectedNonEdgeTextPx": 8.182568807339448,
+              "minimumProjectedEdgeTextPx": 7.273394495412844,
               "minimumProjectedNodeText": "чтение",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
@@ -708,15 +708,15 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 1135,
-              "diagramWidth": 1105,
+              "readerWidth": 1123,
+              "diagramWidth": 1093,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
                 "svgPx": 860,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
               "minimumProjectedNodeTextPx": 8,
@@ -760,15 +760,15 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 1441,
-              "diagramWidth": 1391,
+              "readerWidth": 1425,
+              "diagramWidth": 1375,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 68,
                 "diagramChromePx": 94,
                 "svgPx": 1082,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
               "minimumProjectedNodeTextPx": 8,
@@ -817,20 +817,20 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 989,
-              "diagramWidth": 959,
+              "readerWidth": 978,
+              "diagramWidth": 948,
               "pageComposition": {
                 "bodyPaddingPx": 12,
                 "headerPx": 52,
                 "diagramChromePx": 78,
                 "svgPx": 746,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
-              "minimumProjectedNodeTextPx": 7.038532110091743,
-              "minimumProjectedNonEdgeTextPx": 7.918348623853211,
-              "minimumProjectedEdgeTextPx": 7.038532110091743,
+              "minimumProjectedNodeTextPx": 6.957798165137615,
+              "minimumProjectedNonEdgeTextPx": 7.827522935779817,
+              "minimumProjectedEdgeTextPx": 6.957798165137615,
               "minimumProjectedNodeText": "чтение",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
@@ -869,20 +869,20 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 1033,
-              "diagramWidth": 1003,
+              "readerWidth": 1021,
+              "diagramWidth": 991,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
                 "svgPx": 780,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
-              "minimumProjectedNodeTextPx": 7.361467889908257,
-              "minimumProjectedNonEdgeTextPx": 8.281651376146788,
-              "minimumProjectedEdgeTextPx": 7.361467889908257,
+              "minimumProjectedNodeTextPx": 7.273394495412844,
+              "minimumProjectedNonEdgeTextPx": 8.182568807339448,
+              "minimumProjectedEdgeTextPx": 7.273394495412844,
               "minimumProjectedNodeText": "чтение",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
@@ -921,15 +921,15 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 1135,
-              "diagramWidth": 1105,
+              "readerWidth": 1123,
+              "diagramWidth": 1093,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
                 "svgPx": 860,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
               "minimumProjectedNodeTextPx": 8,
@@ -973,15 +973,15 @@
               "readerOverflow": null,
               "readerFit": "intrinsic-height",
               "ok": true,
-              "readerWidth": 1441,
-              "diagramWidth": 1391,
+              "readerWidth": 1425,
+              "diagramWidth": 1375,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 68,
                 "diagramChromePx": 94,
                 "svgPx": 1082,
                 "cardsPx": 0,
-                "viewBoxHeight": 848
+                "viewBoxHeight": 858
               },
               "viewBoxWidth": 1090,
               "minimumProjectedNodeTextPx": 8,
@@ -1017,7 +1017,7 @@
           "contactSheet": null
         },
         "sidecars": {
-          "directory": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-3",
+          "directory": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-bi-20261205-205912/review-1",
           "receipt": "architecture.browser-check.json",
           "files": []
         }
@@ -1055,13 +1055,13 @@
     }
   ],
   "evidence": {
-    "receipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-3/architecture.finalize.json",
-    "summaryReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-3/architecture.finalize-summary.json",
-    "browserCheckReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-3/architecture.browser-check.json"
+    "receipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-bi-20261205-205912/review-1/architecture.finalize.json",
+    "summaryReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-bi-20261205-205912/review-1/architecture.finalize-summary.json",
+    "browserCheckReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-bi-20261205-205912/review-1/architecture.browser-check.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-05T14:24:01.945Z",
-  "durationMs": 4437,
+  "finishedAt": "2026-12-05T18:02:33.754Z",
+  "durationMs": 4346,
   "update": {
     "status": "update_available",
     "installedVersion": "3.2.0",
