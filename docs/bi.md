@@ -1,24 +1,67 @@
-# BI: метрики обучения в PostgreSQL и Metabase
+# BI: автоматический дашборд Metabase
 
-Compose запускает `db` (PostgreSQL), затем после его healthcheck — одноразовый `pipeline`, и только после успешного обучения и записи метрик — `bi` (Metabase). Обучение использует исходные `config.json`, `data/churn_features.parquet`, `data/churn_truth.csv` и функцию `pipeline.run_pipeline`; обычный `python pipeline.py --config config.json` и Dockerfile `CMD` не меняются. После настройки подключения Metabase читает результаты; в обучении не участвует. Автоматическая регистрация администратора, подключение источника и создание dashboard не реализованы: ниже приведены обязательные шаги владельца для завершения визуализации.
+## Запуск без ручной настройки
 
-1. Задайте **собственный** пароль в текущей shell-сессии: `read -rsp 'Local PostgreSQL password: ' POSTGRES_PASSWORD; echo; export POSTGRES_PASSWORD`. Без переменной Compose откажется стартовать. Не записывайте пароль в Git, скриншоты или примеры команд. Для локального повторного запуска допустим gitignored `.env` с правами 600 — [пример в README](<../README.md#docker-compose-pipeline--db--bi>); Compose читает его автоматически. Сервис `db` доступен только на `127.0.0.1:5432`, интерфейс BI — только на `127.0.0.1:3000`.
-2. Перед запуском создайте `artifacts` (`mkdir -p artifacts`). `pipeline` работает от `${LOCAL_UID:-1000}:${LOCAL_GID:-1000}`: на Linux с другим UID/GID выполните `export LOCAL_UID=$(id -u) LOCAL_GID=$(id -g)` или добавьте их в локальный `.env`. Это сохраняет возможность открыть/перезаписать артефакты локальным CLI без root. Выполните `docker compose up --build` и дождитесь завершения `pipeline` с кодом 0. Откройте [http://127.0.0.1:3000](http://127.0.0.1:3000), создайте локальную учётную запись администратора Metabase.
-3. В начальной настройке **Add database** → **PostgreSQL**: hostname `db` (не `localhost`), port `5432`, database name `churn`, username `churn`, password — ваш `POSTGRES_PASSWORD`. При пропуске этого шага: **Admin → Databases → Add a database**. Таблица `public.model_metrics` содержит два split (`val`, `test`) и фактические `auc`, `f1`, `precision`, `recall`, `threshold`, полученные из завершившегося запуска.
-4. **New → SQL query**, выбрать базу `churn`, вставить:
+Из корня репозитория:
 
-```sql
-SELECT split, ROUND(auc::numeric, 4) AS roc_auc,
-       ROUND(f1::numeric, 4) AS f1,
-       ROUND("precision"::numeric, 4) AS "precision",
-       ROUND(recall::numeric, 4) AS recall,
-       threshold
-FROM public.model_metrics
-ORDER BY CASE split WHEN 'val' THEN 0 ELSE 1 END;
+```bash
+python3 scripts/init_env.py
+mkdir -p artifacts
+docker compose up --build -d
+docker compose wait bi-init
+docker compose logs bi-init
 ```
 
-Сохраните вопрос и визуализируйте `roc_auc`, `f1`, `precision` и `recall` по `split` (таблица или столбцы). Это ретроспективная классификация на случайном разбиении, **не** прогноз будущего оттока.
+[init_env.py](<../scripts/init_env.py>) создаёт недостающие локальные параметры и пароли, выставляет права 600, не меняет существующие значения и не выводит их. На повторном запуске пароль не ротируется. Unix/Python 3 нужны только для этого короткого шага; зависимости обучения устанавливать на host не требуется.
 
-Повторное обучение: `docker compose up --build --force-recreate pipeline` (из корня репозитория). Оно заново обучает модель и **атомарно обновляет** строки `val`/`test` через `ON CONFLICT`; повторный запуск не добавляет дубликатов, а ошибка обучения/публикации возвращает ненулевой код и оставляет ранее опубликованные значения без частичного обновления. Артефакты пишутся в локальный `./artifacts` (bind mount); PostgreSQL сохраняется в named volume `postgres_data`, настройки/дашборды Metabase — в named volume `metabase_data` (локальный H2, не production-конфигурация). `docker compose down` сохраняет эти данные; `docker compose down -v` **удалит обе базы**, поэтому не выполняйте его для сохранённого проекта. Пароль требуется держать тем же при повторном поднятии существующей базы: PostgreSQL применяет `POSTGRES_PASSWORD` только при первичной инициализации тома.
+Compose запускает PostgreSQL `db`, одноразовый `pipeline`, Metabase `bi`, затем одноразовый **`bi-init`**. Последний ждёт API, автоматически создаёт администратора, подключение `Churn pipeline`, два сохранённых вопроса и дашборд **«Отток: качество модели»**. Лицензия Pro/Enterprise и Google-авторизация не нужны. Обучение и DVC не изменены.
 
-Справка: [Docker Compose: порядок запуска и healthcheck](https://docs.docker.com/compose/how-tos/startup-order/), [Metabase: запуск в Docker и сохранение H2](https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker), [Psycopg: транзакции и rollback при ошибке](https://www.psycopg.org/psycopg3/docs/basic/transactions.html).
+`pipeline` и `bi-init` должны завершиться с кодом **0**; `db` и `bi` остаются запущенными. Лог инициализатора выводит точную ссылку вида `http://localhost:3000/dashboard/2` — ID зависит от конкретного экземпляра.
+
+Откройте **http://localhost:3000** и войдите:
+
+- Логин по умолчанию: `admin@churn.local` (параметр `METABASE_ADMIN_EMAIL`).
+- Пароль: значение `METABASE_ADMIN_PASSWORD` в локальном файле окружения, созданном скриптом. Откройте его в своём редакторе; не присылайте пароль в чат и не коммитьте файл.
+
+```bash
+# Просмотреть реквизиты локально, не публикуя их:
+nano .env
+```
+
+Создавать пользователя, подключение и графики через UI больше не требуется. Повторный запуск:
+
+```bash
+docker compose run --rm --no-deps bi-init
+```
+
+## Что показывает дашборд
+
+![Дашборд с фактическими метриками val/test](<bi-dashboard.png>)
+
+- Таблица `public.model_metrics`: val/test, ROC-AUC, F1, precision, recall и порог. Четыре метрики показаны с шестью знаками.
+- Столбчатое сравнение четырёх метрик на **одной шкале 0–1**, без вводящей в заблуждение дополнительной оси.
+- Данные запрашиваются через подключённый PostgreSQL, а не зашиты в изображение или HTML. Источник: `db:5432`, база/пользователь `churn`. Пароль берётся из локального `POSTGRES_PASSWORD`.
+
+Это ретроспективная классификация `churned`, **не прогноз будущего оттока**. Высокая AUC не устраняет временную утечку исходной постановки — [протокол оценки](<evaluation_protocol.md>).
+
+Реальная проверка: оба saved-question запроса вернули по две строки, все восемь метрик совпали с артефактами обучения с допуском 1e-12; повторный bootstrap сохранил ID и количество объектов; dashboard открыт в headless Chrome и screenshot визуально проверен. [Отчёт BI](<bi-verification.json>).
+
+## Повторное обучение и сохранность
+
+```bash
+# После изменений кода/данных/конфига обязательно пересобрать:
+docker compose up --build --force-recreate pipeline
+docker compose run --rm --no-deps bi-init
+```
+
+SQL-публикация атомарно обновляет val/test. Bootstrap повторно выполняет реальные запросы и подтверждает готовность данных. Уже созданные объекты/позиции/настройки графиков не перезаписываются. При конфликте имён, изменённом SQL, архивированном объекте или частично изменённой раскладке скрипт завершается с ошибкой, **не сбрасывая чужую настройку**. Полностью пустая собственная раскладка заполняется автоматически. Одновременные bootstrap-процессы не поддерживаются.
+
+Для уже настроенного вручную Metabase нужны его существующие администраторские реквизиты: задайте их в локальной конфигурации. Скрипт не сбрасывает неизвестный пароль и не создаёт второго администратора вместо владельца. Потеря локального пароля требует штатного восстановления Metabase, а не удаления тома.
+
+PostgreSQL хранится в `postgres_data`, настройки Metabase — в `metabase_data` (учебный H2). `docker compose down` сохраняет volumes; **`down -v` удалит обе базы**. Сохраняйте локальный файл окружения: PostgreSQL применяет первоначальный пароль только при создании тома. `pipeline` и `bi-init` работают от LOCAL_UID/GID, поэтому артефакты остаются доступны владельцу. Порты БД и BI опубликованы только на loopback host. Для production нужны отдельная read-only DB-роль BI, защищённый доступ и production-БД настроек Metabase.
+
+## Почему REST API
+
+[setup_bi.py](<../setup_bi.py>) использует стандартную библиотеку Python и API pinned Metabase OSS v0.65.8. Инициализация из config.yml доступна только на Pro/Enterprise, поэтому она не применяется. Ошибки API выводятся без response body, паролей и session ID. Секреты исключены из Git и Docker build context.
+
+Справка: [Metabase config-file](https://www.metabase.com/docs/latest/configuring-metabase/config-file), [API setup v0.65.8](https://github.com/metabase/metabase/blob/v0.65.8/src/metabase/setup_rest/api.clj), [API dashboard v0.65.8](https://github.com/metabase/metabase/blob/v0.65.8/src/metabase/dashboards_rest/api.clj).

@@ -45,6 +45,25 @@ services:
       pipeline:
         condition: service_completed_successfully
 
+  bi-init:
+    build: .
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    command: ["python", "setup_bi.py"]
+    environment:
+      METABASE_URL: http://bi:3000
+      METABASE_ADMIN_EMAIL: ${METABASE_ADMIN_EMAIL:-admin@churn.local}
+      METABASE_ADMIN_PASSWORD: ${METABASE_ADMIN_PASSWORD:?Run python3 scripts/init_env.py first}
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: churn
+      PGUSER: churn
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your shell before Compose}
+    depends_on:
+      bi:
+        condition: service_started
+      pipeline:
+        condition: service_completed_successfully
+
 volumes:
   postgres_data:
   metabase_data:

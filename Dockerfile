@@ -5,6 +5,7 @@ COPY requirements.txt .
 RUN python -m pip install --no-cache-dir --only-binary=:all: -r requirements.txt
 COPY --chmod=644 pipeline.py config.json ./
 COPY --chmod=644 compose_pipeline.py ./
+COPY --chmod=644 setup_bi.py ./
 COPY data/ ./data/
 RUN mkdir -p /app/artifacts
 CMD ["python", "pipeline.py", "--config", "config.json"]

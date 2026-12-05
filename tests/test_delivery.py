@@ -65,9 +65,10 @@ def test_dvc_pointer_matches_bundled_training_features():
 
 @pytest.mark.parametrize("output", ["metrics", "log"])
 @pytest.mark.parametrize("alias", ["direct", "hardlink", "symlink"])
-def test_custom_config_cannot_overwrite_compose_entrypoint(tmp_path, output, alias):
+@pytest.mark.parametrize("entrypoint, label", [("compose_pipeline.py", "compose_entrypoint"), ("setup_bi.py", "bi_entrypoint")])
+def test_custom_config_cannot_overwrite_runtime_entrypoint(tmp_path, output, alias, entrypoint, label):
     shutil.copyfile(ROOT / "pipeline.py", tmp_path / "pipeline.py")
-    wrapper = tmp_path / "compose_pipeline.py"
+    wrapper = tmp_path / entrypoint
     wrapper.write_bytes(b"entrypoint must survive")
     destination = wrapper
     if alias != "direct":
@@ -98,7 +99,7 @@ def test_custom_config_cannot_overwrite_compose_entrypoint(tmp_path, output, ali
     spec = importlib.util.spec_from_file_location("isolated_pipeline", tmp_path / "pipeline.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    with pytest.raises(ValueError, match="compose_entrypoint"):
+    with pytest.raises(ValueError, match=label):
         module.run_pipeline(path)
     assert wrapper.read_bytes() == b"entrypoint must survive"
 
