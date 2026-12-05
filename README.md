@@ -4,7 +4,7 @@
 
 **Репозиторий для сдачи:** https://github.com/M1r0-dev/bda-churn-pipeline-homework
 
-Учебный BDA-проект: полные синтетические данные TDG → проверки → train/validation/test → RandomForest → сохранённая модель и метрики → PostgreSQL → Metabase. Реализация обучения: [pipeline.py](<pipeline.py>); конфигурация: [config.json](<config.json>); [архитектурная схема Mermaid](<architecture.md>); [HTML-схема](<architecture.html>).
+Учебный BDA-проект: полные синтетические данные TDG → проверки → train/validation/test → RandomForest → сохранённая модель и метрики → PostgreSQL → Metabase (подключение и графики настраиваются владельцем через UI). Реализация обучения: [pipeline.py](<pipeline.py>); конфигурация: [config.json](<config.json>); [архитектурная схема Mermaid](<architecture.md>); [HTML-схема](<architecture.html>).
 
 **Это ретроспективная классификация `churned`, не прогноз будущего оттока.** Признаки могут отражать последствия уже произошедшего ухода. Train-only fit исключает обучение preprocessing на holdout, но не устраняет временную утечку постановки. Высокая AUC не доказывает качество будущего прогноза — [протокол оценки](<docs/evaluation_protocol.md>).
 

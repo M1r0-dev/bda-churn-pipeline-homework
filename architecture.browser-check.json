@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "e636588b-d2e5-4ae7-a66b-d9aa925ce251",
+  "deliveryReceiptId": "0347df39-5937-4b0d-8d85-8b74d38675bf",
   "artifact": {
     "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
-    "sha256": "b51cd74df273d848e2e67928ef7f1c0fe69fa1e3e6bf80f8b8b38e5e51e329d2",
-    "bytes": 843586
+    "sha256": "8cbcd6fdcb741974bb225d19ec2f8377197a3098b022c6b9d61e3d4d99d158e2",
+    "bytes": 843613
   },
   "state": {
     "detail": "read",
@@ -715,6 +715,7 @@
     "contactSheet": null
   },
   "sidecars": {
+    "directory": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2",
     "receipt": "architecture.browser-check.json",
     "files": []
   }

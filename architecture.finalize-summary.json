@@ -7,13 +7,13 @@
   "quality": "showcase",
   "specification": {
     "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/candidate.json",
-    "sha256": "90214918d228a0e12339746feda220d659c5f1ab1864e5d0db736d6be062f9d0",
-    "bytes": 3807
+    "sha256": "8552307aa114bb0c3eca91b88d58eafa3d68be8362f7e6b6723b41e45755e09f",
+    "bytes": 3816
   },
   "artifact": {
     "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
-    "sha256": "b51cd74df273d848e2e67928ef7f1c0fe69fa1e3e6bf80f8b8b38e5e51e329d2",
-    "bytes": 843586
+    "sha256": "8cbcd6fdcb741974bb225d19ec2f8377197a3098b022c6b9d61e3d4d99d158e2",
+    "bytes": 843613
   },
   "gates": {
     "validate": "pass",
@@ -53,9 +53,9 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.finalize.json",
-    "summaryReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.finalize-summary.json",
-    "browserCheckReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.browser-check.json"
+    "receipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.finalize.json",
+    "summaryReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.finalize-summary.json",
+    "browserCheckReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.browser-check.json"
   },
   "update": {
     "status": "update_available",
@@ -71,7 +71,7 @@
     "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
   },
   "visualReview": "not-requested",
-  "durationMs": 4288,
+  "durationMs": 4293,
   "browserCheck": {
     "requested": true,
     "ran": true

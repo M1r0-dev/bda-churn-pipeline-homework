@@ -5,16 +5,16 @@
   "status": "pass",
   "type": "architecture",
   "quality": "showcase",
-  "startedAt": "2026-12-05T12:33:38.118Z",
+  "startedAt": "2026-12-05T12:56:58.904Z",
   "specification": {
     "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/candidate.json",
-    "sha256": "90214918d228a0e12339746feda220d659c5f1ab1864e5d0db736d6be062f9d0",
-    "bytes": 3807
+    "sha256": "8552307aa114bb0c3eca91b88d58eafa3d68be8362f7e6b6723b41e45755e09f",
+    "bytes": 3816
   },
   "artifact": {
     "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
-    "sha256": "b51cd74df273d848e2e67928ef7f1c0fe69fa1e3e6bf80f8b8b38e5e51e329d2",
-    "bytes": 843586
+    "sha256": "8cbcd6fdcb741974bb225d19ec2f8377197a3098b022c6b9d61e3d4d99d158e2",
+    "bytes": 843613
   },
   "stages": {
     "validate": {
@@ -40,8 +40,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "90214918d228a0e12339746feda220d659c5f1ab1864e5d0db736d6be062f9d0",
-          "bytes": 3807
+          "sha256": "8552307aa114bb0c3eca91b88d58eafa3d68be8362f7e6b6723b41e45755e09f",
+          "bytes": 3816
         },
         "validation": {
           "checksPassed": 9,
@@ -56,7 +56,7 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 524,
+      "durationMs": 632,
       "command": [
         "/home/m1r0/.local/share/pnpm/store/v11/links/@/node/24.22.2/58c0eac3d4b863451b7c9ae31c21307a451fa5de67be87756e221eb0cf802b4c/node_modules/node/bin/node",
         "/home/m1r0/.dsh/skills/archify/bin/archify.mjs",
@@ -72,19 +72,19 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "e636588b-d2e5-4ae7-a66b-d9aa925ce251",
+        "receiptId": "0347df39-5937-4b0d-8d85-8b74d38675bf",
         "ok": true,
         "command": "deliver",
         "type": "architecture",
         "input": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/candidate.json",
         "output": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
         "specification": {
-          "sha256": "90214918d228a0e12339746feda220d659c5f1ab1864e5d0db736d6be062f9d0",
-          "bytes": 3807
+          "sha256": "8552307aa114bb0c3eca91b88d58eafa3d68be8362f7e6b6723b41e45755e09f",
+          "bytes": 3816
         },
         "artifact": {
-          "sha256": "b51cd74df273d848e2e67928ef7f1c0fe69fa1e3e6bf80f8b8b38e5e51e329d2",
-          "bytes": 843586
+          "sha256": "8cbcd6fdcb741974bb225d19ec2f8377197a3098b022c6b9d61e3d4d99d158e2",
+          "bytes": 843613
         },
         "validation": {
           "checksPassed": 9,
@@ -144,7 +144,7 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 220,
+      "durationMs": 245,
       "command": [
         "/home/m1r0/.local/share/pnpm/store/v11/links/@/node/24.22.2/58c0eac3d4b863451b7c9ae31c21307a451fa5de67be87756e221eb0cf802b4c/node_modules/node/bin/node",
         "/home/m1r0/.dsh/skills/archify/bin/archify.mjs",
@@ -156,8 +156,8 @@
         "ok": true,
         "file": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
         "artifact": {
-          "sha256": "b51cd74df273d848e2e67928ef7f1c0fe69fa1e3e6bf80f8b8b38e5e51e329d2",
-          "bytes": 843586
+          "sha256": "8cbcd6fdcb741974bb225d19ec2f8377197a3098b022c6b9d61e3d4d99d158e2",
+          "bytes": 843613
         },
         "checks": [
           {
@@ -282,20 +282,22 @@
           "issues": []
         },
         "provenance": "current",
-        "deliveryReceiptId": "e636588b-d2e5-4ae7-a66b-d9aa925ce251"
+        "deliveryReceiptId": "0347df39-5937-4b0d-8d85-8b74d38675bf"
       }
     },
     "browser-check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 3407,
+      "durationMs": 3258,
       "command": [
         "/home/m1r0/.local/share/pnpm/store/v11/links/@/node/24.22.2/58c0eac3d4b863451b7c9ae31c21307a451fa5de67be87756e221eb0cf802b4c/node_modules/node/bin/node",
         "/home/m1r0/.dsh/skills/archify/bin/archify.mjs",
         "browser-check",
         "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
         "--json",
-        "--require-provenance"
+        "--require-provenance",
+        "--out-dir",
+        "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2"
       ],
       "execution": "in-process",
       "receipt": {
@@ -306,11 +308,11 @@
         "status": "pass",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "e636588b-d2e5-4ae7-a66b-d9aa925ce251",
+        "deliveryReceiptId": "0347df39-5937-4b0d-8d85-8b74d38675bf",
         "artifact": {
           "path": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.html",
-          "sha256": "b51cd74df273d848e2e67928ef7f1c0fe69fa1e3e6bf80f8b8b38e5e51e329d2",
-          "bytes": 843586
+          "sha256": "8cbcd6fdcb741974bb225d19ec2f8377197a3098b022c6b9d61e3d4d99d158e2",
+          "bytes": 843613
         },
         "state": {
           "detail": "read",
@@ -1015,6 +1017,7 @@
           "contactSheet": null
         },
         "sidecars": {
+          "directory": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2",
           "receipt": "architecture.browser-check.json",
           "files": []
         }
@@ -1052,13 +1055,13 @@
     }
   ],
   "evidence": {
-    "receipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.finalize.json",
-    "summaryReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.finalize-summary.json",
-    "browserCheckReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/architecture.browser-check.json"
+    "receipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.finalize.json",
+    "summaryReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.finalize-summary.json",
+    "browserCheckReceipt": "/home/m1r0/Innopolis/F26/BDA/proj/bda-churn-pipeline-homework/.archify/architecture-submission-20261205-153500/review-2/architecture.browser-check.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-05T12:33:42.407Z",
-  "durationMs": 4288,
+  "finishedAt": "2026-12-05T12:57:03.198Z",
+  "durationMs": 4293,
   "update": {
     "status": "update_available",
     "installedVersion": "3.2.0",

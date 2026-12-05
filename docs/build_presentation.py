@@ -173,13 +173,13 @@ notes(s, "Открыть README.md: описание синтетических 
 s = prs.slides.add_slide(blank)
 header(s, 3, "02 / поток данных", "Архитектура: модель — batch, BI — после обучения")
 pill(s, "ПРОВЕРЕННЫЙ БАЗОВЫЙ CLI", .78, 2.04, 2.73)
-pill(s, "COMPOSE: BATCH → POSTGRESQL → METABASE · ПРОВЕРЕНО", 6.64, 2.04, 5.92,
+pill(s, "ПРОВЕРЕНО: BATCH → POSTGRESQL · METABASE HEALTH", 6.64, 2.04, 5.92,
      fill="F8E8DD", color="935024")
 # Four pipeline cards with connection arrows and separated zones.
 cards = [(.78, "01", "Входы", "Parquet + CSV\nconfig.json"),
          (3.72, "02", "Pipeline", "Проверки → split →\nRF → оценка"),
          (6.70, "03", "Публикация", "artifacts/ →\nPostgreSQL"),
-         (9.67, "04", "Визуализация", "Metabase\nчитает БД")]
+         (9.67, "04", "Визуализация", "Metabase\nподключить в UI")]
 for x, num, name, desc in cards:
     rect(s, x, 2.79, 2.78, 2.02, WHITE, radius=True, stroke=EDGE)
     text(s, num, x+.19, 3.01, .58, .34, size=12, color=ORANGE, bold=True, font=MONO)
@@ -197,7 +197,7 @@ text(s, "CI: pytest + Docker build — успешный GitHub Actions. Google D
 notes(s, "Демо сначала реального базового CLI: python pipeline.py --config config.json ; затем artifacts/metrics.json и artifacts/manifest.json . "
       "Compose проверен: docker compose -p bda-submission-check up --build -d ; batch exit 0, PostgreSQL healthy, /api/health Metabase вернул status ok. "
       "Для своего запуска сначала задать POSTGRES_PASSWORD и LOCAL_UID/LOCAL_GID по README, затем docker compose up --build . "
-      "PostgreSQL получает метрики только после успешного обучения, Metabase только читает БД и не обучает модель. "
+      "PostgreSQL получает метрики только после успешного обучения, После подключения источника через UI Metabase читает БД и не обучает модель. "
       "DVC snapshot должен быть byte-identical оригинальному bundled Git data/churn_features.parquet; Drive setup подготовлен, remote upload без ID/авторизации не подтверждён. "
       "Действительный outcome CI/Docker build демонстрировать только после проверки Actions.")
 
