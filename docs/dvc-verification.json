@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "verified_on": "2026-12-05",
+  "verified_data_commit": "baeffe918bdbe37332f28d9c3c76d72442d29ebd",
+  "remote": {
+    "name": "gdrive",
+    "url": "gdrive://1kIsRJBfAOQJRDsoWtbTuxEyE7gnL1DRB",
+    "authentication": "owner-created OAuth Desktop client; private configuration and cached authorization outside Git"
+  },
+  "snapshot": {
+    "path": "data/features.parquet",
+    "bytes": 6893349,
+    "md5": "ee931855b530d021825ba37c38eb2413",
+    "sha256": "769b2b7627315f62fd85cfc0f05bcc40f4543b7adab8dd5ba01248a392b1b222"
+  },
+  "upload": {
+    "command": "dvc push -r gdrive",
+    "observed_output": "Authentication successful. 1 file pushed"
+  },
+  "cloud_status": {
+    "command": "dvc status --cloud -r gdrive",
+    "exit_code": 0,
+    "observed_output": "Cache and remote 'gdrive' are in sync."
+  },
+  "restore": {
+    "environment": "separate shallow Git clone of verified_data_commit with explicit isolated DVC cache",
+    "snapshot_absent_before_pull": true,
+    "cache_empty_before_pull": true,
+    "cache_seeded_from_bundled_git_data": false,
+    "command": "dvc pull -r gdrive",
+    "exit_code": 0,
+    "observed_output": "1 file fetched and 1 file added",
+    "restored_bytes": 6893349,
+    "restored_sha256_matches_source_manifest": true,
+    "final_dvc_status": "Data and pipelines are up to date."
+  },
+  "scope": "This proves one actual upload and fresh-cache restoration of this snapshot, not permanent backup durability or future OAuth availability."
+}

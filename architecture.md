@@ -15,7 +15,7 @@ flowchart TD
   F["Git: data/churn_features.parquet — 198578 строк"]
   T["Git: data/churn_truth.csv — 200000 меток"]
   DVC["DVC snapshot: data/features.parquet — те же байты"]
-  DRIVE["Google Drive: требуется папка и OAuth владельца"]
+  DRIVE["Google Drive: remote gdrive, push/pull проверены"]
   CFG["config.json: whitelist, seed 42, RF, порог 0.5"]
   P["Compose pipeline: compose_pipeline.py вызывает run_pipeline"]
   V["Проверки ключей, меток, типов и one-to-one left join"]
@@ -34,7 +34,7 @@ flowchart TD
   HW5 -.-> F
   TDG -.-> T
   F -->|"проверенная SHA-256 копия"| DVC
-  DVC -.->|"push/pull после настройки; сейчас не подтверждено"| DRIVE
+  DVC -.->|"push/pull через локальный OAuth"| DRIVE
   CFG --> P
   F --> V
   T --> V
@@ -46,7 +46,7 @@ flowchart TD
   CI -.->|"проверяет код и собирает образ, не деплоит"| P
 ```
 
-Пунктир к TDG/HW5 обозначает **происхождение** готовых входов: генератор и вычисление сырых CDR не реализованы заново в данном репозитории. Пунктир к Drive обозначает ещё не подтверждённую внешнюю синхронизацию, а не работающий канал. Snapshot DVC повторяет Git-вход ради автономного clone; default CLI продолжает читать исходное имя. Подробнее — [DVC](<docs/dvc.md>), [данные](<data/README.md>), [признаки HW5](<provenance/features_report.md>).
+Пунктир к TDG/HW5 обозначает **происхождение** готовых входов: генератор и вычисление сырых CDR не реализованы заново в данном репозитории. Пунктир к Drive обозначает отдельную batch-синхронизацию DVC: реальный push и pull в новый clone с пустым cache проверены с совпадением SHA-256 — [отчёт](<docs/dvc-verification.json>). Авторизация хранится только локально, не в Git. Snapshot DVC повторяет Git-вход ради автономного clone; default CLI продолжает читать исходное имя. Подробнее — [DVC](<docs/dvc.md>), [данные](<data/README.md>), [признаки HW5](<provenance/features_report.md>).
 
 ## Что исполняется и что сохраняется
 

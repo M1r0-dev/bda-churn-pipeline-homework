@@ -14,6 +14,8 @@
 | Compose-конфигурация | `POSTGRES_PASSWORD=validation-only docker compose config --quiet` | exit 0; пароль требуется намеренно |
 | DVC | `dvc init`, `dvc add data/features.parquet`, `dvc status` | Локальный cache и pointer созданы; Data and pipelines are up to date |
 | DVC vs ML-вход | Тест `test_dvc_pointer_matches_bundled_training_features` | Совпадают MD5 и размер; source SHA-256 проверен скриптом |
+| Google Drive round-trip | Реальный `dvc push`, cloud status, `dvc pull` в отдельный clone с пустым cache — [отчёт](<dvc-verification.json>) | `1 file pushed`; remote/cache in sync; `1 file fetched and 1 file added`, exit 0; восстановлены 6 893 349 байт, SHA-256 совпал |
+| OAuth privacy | Проверены Git ignore, права локальных настроек и отсутствие значений клиента в отслеживаемых файлах | Настройки 600, кеш авторизации вне Git; реальные значения OAuth-клиента не опубликованы |
 | Docker build | `docker compose -p bda-submission-check build pipeline` | Образ собран, exit сборки 0; код/входы и wrapper скопированы |
 | GitHub Actions | [CI run 47520409682](https://github.com/M1r0-dev/bda-churn-pipeline-homework/actions/runs/47520409682), [run 47521075181](https://github.com/M1r0-dev/bda-churn-pipeline-homework/actions/runs/47521075181) после safety fix | success: зависимости, DVC, pytest, Compose config, Docker build |
 | Полный Compose | `docker compose -p bda-submission-check up --build -d` | db healthy, pipeline Exited (0), bi Up; exit 0 |
@@ -28,9 +30,11 @@
 
 Предупреждения: HTML viewer использует английский интерфейс при русских подписях. LibreOffice сообщил `javaldx`, PyMuPDF — предупреждение PDF structure tree; экспорт открылся, все шесть страниц отрендерены, геометрия и тексты доступны. Они не скрываются как «отсутствие любых предупреждений».
 
-## Найденная и исправленная несовместимость
+## Найденные и исправленные несовместимости
 
 Первый `dvc init` с автоматически выбранным pathspec 1.1.1 завершился ImportError `_DIR_MARK`. Прямой import воспроизводил ошибку независимо от Git. С закреплением `pathspec==0.12.1` import, повторная инициализация нового `.dvc`, `dvc add` и status успешно выполнились. Pin сохранён в [DVC-зависимостях](<../requirements-dvc.txt>); установка и выполнение этих команд прошли также в GitHub Actions.
+
+Первый реальный Drive-запрос также обнаружил несовместимость pyOpenSSL 22 / cryptography 51 (`GEN_EMAIL`); закрепление pyOpenSSL 24.2.1 / cryptography 43.0.3 исправило прямой import и реальный OAuth/Drive round-trip. В CI добавлен import smoke check. Стандартное DVC OAuth-приложение было заблокировано Google; вместо обхода блокировки использован собственный Desktop client владельца, настроенный только локально.
 
 ## Независимое ревью и исправления
 
@@ -39,8 +43,7 @@
 ## Что пока НЕ подтверждено
 
 - **Визуализация BI не завершена:** сервис Metabase и его health проверены, но подключение PostgreSQL, администратор и dashboard не настроены. Health не доказывает отображение метрик. Обязательные шаги владельца — подключить `db:5432/churn` и сохранить готовый SQL как вопрос/график по [инструкции BI](<bi.md>).
-- **Google Drive:** folder ID предоставлен, default remote настроен. Первая попытка выявила TLS-несовместимость pyOpenSSL 22 / cryptography 51; совместимые версии закреплены, импорты и pip check проходят. Следующая попытка дошла до OAuth; владелец сообщил, что Google блокирует стандартное DVC-приложение. Ожидается собственный OAuth Desktop client. Удалённый push/pull не заявлен; [инструкция](<dvc.md>).
 - **Презентация исключена из дальнейшей работы владельцем 2026-12-05.** [Существующий макет](<defense.pptx>) сохранён без изменений и остаётся неофициальным; перенос в шаблон РТК ИТ больше не является текущей задачей. Формальное соответствие исходному требованию о шаблоне не заявляется.
 - Автоматический production deploy, registry push, TLS, backup и production-БД для собственных настроек Metabase не входят в реализованный учебный CI.
 
-Локальная реализация и CI проверены. Для оставшейся DVC-задачи нужна OAuth-авторизация владельца через собственный Desktop client; folder ID уже получен. Полное формальное соответствие первоначальному чеклисту не заявляется: BI-визуализация требует настройки UI, а работу над официальным шаблоном презентации владелец отменил.
+Локальная реализация и CI проверены. DVC-задача завершена: владелец авторизовал собственный OAuth Desktop client, фактические push/pull и целостность восстановленного snapshot проверены. Полное формальное соответствие первоначальному чеклисту не заявляется: BI-визуализация требует настройки UI, а работу над официальным шаблоном презентации владелец отменил.
